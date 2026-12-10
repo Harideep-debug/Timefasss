@@ -29,6 +29,7 @@ import {
   DashboardSidebarShell,
   ItemSummaryCard,
   MetricCard,
+  SidebarActionItem,
   SidebarNavItem
 } from './DashboardShared';
 import { StudentVerificationPanel } from './StudentVerificationPanel';
@@ -129,49 +130,39 @@ export function StudentDashboard() {
     }
   ];
 
+  const quickActions: SidebarActionItem[] = [
+    {
+      id: 'report-lost',
+      label: 'Report Lost Item',
+      icon: <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />,
+      onClick: () => {
+        setModalType('lost');
+        setModalOpen(true);
+      }
+    },
+    {
+      id: 'submit-found',
+      label: 'Found Something?',
+      icon: <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />,
+      onClick: () => {
+        setModalType('found');
+        setModalOpen(true);
+      }
+    }
+  ];
+
   return (
     <>
       <DashboardSidebarShell
         mainId="main-content"
         brandIcon={<Bot className="h-5 w-5" aria-hidden="true" />}
-        brandIconBgClass="bg-volty-accent text-white"
         roleLabel="STUDENT PORTAL"
-        roleBadgeClass="bg-volty-yellow text-volty-ink"
         navItems={navItems}
         activeNavId={view}
         onSelectNav={(id) => setView(id as 'matches' | 'passes' | 'my-reports')}
+        quickActions={quickActions}
         user={user}
         onSignOut={signOut}
-        sidebarActions={
-          <>
-            <button
-              type="button"
-              onClick={() => {
-                setModalType('lost');
-                setModalOpen(true);
-              }}
-              className="volty-btn group relative flex w-full items-center justify-center gap-1.5 overflow-hidden rounded-xl bg-volty-accent px-3 py-2.5 text-xs font-extrabold text-white"
-            >
-              <span
-                aria-hidden="true"
-                className="absolute inset-y-0 -left-[60%] w-[40%] skew-x-[-20deg] animate-button-sweep bg-gradient-to-r from-transparent via-white/45 to-transparent"
-              />
-              <Plus className="relative h-3.5 w-3.5" aria-hidden="true" />
-              <span className="relative">Report Lost Item</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setModalType('found');
-                setModalOpen(true);
-              }}
-              className="volty-btn flex w-full items-center justify-center gap-1.5 rounded-xl bg-volty-paper px-3 py-2 text-xs font-extrabold text-volty-ink"
-            >
-              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-              Found Something?
-            </button>
-          </>
-        }
         topBarRight={
           <label className="relative block">
             <span className="sr-only">Search items or buildings</span>

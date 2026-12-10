@@ -22,6 +22,7 @@ import {
   DashboardSidebarShell,
   ItemSummaryCard,
   MetricCard,
+  SidebarActionItem,
   SidebarNavItem
 } from './DashboardShared';
 
@@ -104,52 +105,39 @@ export function AdminDashboard() {
     }
   ];
 
+  const quickActions: SidebarActionItem[] = [
+    {
+      id: 'log-found',
+      label: 'Log Found Item',
+      icon: <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />,
+      onClick: () => setModalOpen(true)
+    },
+    {
+      id: 'ai-scan',
+      label: 'Run AI Match Scan',
+      icon: <Scan className="h-4 w-4 shrink-0" aria-hidden="true" />,
+      onClick: () => void runMatchScan()
+    },
+    {
+      id: 'reset-demo',
+      label: 'Reset Demo Data',
+      icon: <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />,
+      onClick: () => void resetDemoData()
+    }
+  ];
+
   return (
     <>
       <DashboardSidebarShell
         mainId="admin-main"
         brandIcon={<ShieldCheck className="h-5 w-5" aria-hidden="true" />}
-        brandIconBgClass="bg-volty-teal text-volty-ink"
         roleLabel="SECURITY DESK"
-        roleBadgeClass="bg-volty-teal text-volty-ink"
         navItems={navItems}
         activeNavId={tab}
         onSelectNav={(id) => setTab(id as 'queue' | 'inventory' | 'logs')}
+        quickActions={quickActions}
         user={user}
         onSignOut={signOut}
-        sidebarActions={
-          <>
-            <button
-              type="button"
-              onClick={() => setModalOpen(true)}
-              className="volty-btn group relative flex w-full items-center justify-center gap-1.5 overflow-hidden rounded-xl bg-volty-accent px-3 py-2.5 text-xs font-extrabold text-white"
-            >
-              <span
-                aria-hidden="true"
-                className="absolute inset-y-0 -left-[60%] w-[40%] skew-x-[-20deg] animate-button-sweep bg-gradient-to-r from-transparent via-white/45 to-transparent"
-              />
-              <Plus className="relative h-3.5 w-3.5" aria-hidden="true" />
-              <span className="relative">Log Found Item</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => runMatchScan()}
-              className="volty-btn flex w-full items-center justify-center gap-1.5 rounded-xl bg-volty-yellow px-3 py-2 text-xs font-extrabold text-volty-ink"
-            >
-              <Scan className="h-3.5 w-3.5" aria-hidden="true" />
-              Run AI Match Scan
-            </button>
-            <button
-              type="button"
-              onClick={() => resetDemoData()}
-              aria-label="Reset Demo Data"
-              className="flex w-full items-center justify-center gap-1.5 rounded-xl border-2 border-volty-ink bg-volty-paper px-3 py-2 text-xs font-bold hover:bg-volty-shell"
-            >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              Reset Demo Data
-            </button>
-          </>
-        }
         topBarRight={
           <label className="relative block">
             <span className="sr-only">Search items, zones, or PINs</span>
