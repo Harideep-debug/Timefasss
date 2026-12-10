@@ -16,13 +16,13 @@ import {
 import { PipelineStage } from '@/lib/types';
 
 export function ConfidenceRing({ score, size = 56 }: { score: number; size?: number }) {
-  const strokeWidth = 5;
+  const strokeWidth = 4.5;
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference - (Math.max(0, Math.min(100, score)) / 100) * circumference;
 
   const color =
-    score >= 85 ? '#2ec4b6' : score >= 70 ? '#ffc53d' : '#ff6b4b';
+    score >= 85 ? '#2ec4b6' : score >= 70 ? '#78b8f9' : '#5667ff';
 
   return (
     <div className="relative inline-flex items-center justify-center shrink-0" style={{ width: size, height: size }}>
@@ -31,8 +31,8 @@ export function ConfidenceRing({ score, size = 56 }: { score: number; size?: num
           cx={size / 2}
           cy={size / 2}
           r={radius}
-          fill="#fffdf8"
-          stroke="rgba(35,37,45,0.14)"
+          fill="#09090d"
+          stroke="rgba(255,255,255,0.12)"
           strokeWidth={strokeWidth}
         />
         <motion.circle
@@ -50,8 +50,8 @@ export function ConfidenceRing({ score, size = 56 }: { score: number; size?: num
         />
       </svg>
       <div className="absolute flex flex-col items-center leading-none">
-        <span className="font-mono text-xs font-extrabold text-volty-ink">{score}%</span>
-        <span className="text-[7.5px] font-bold text-volty-muted">MATCH</span>
+        <span className="font-mono text-xs font-bold text-white">{score}%</span>
+        <span className="text-[7px] font-semibold tracking-wider text-gray-400">MATCH</span>
       </div>
     </div>
   );
@@ -65,17 +65,17 @@ export function EvidenceScanBeam({ active }: { active: boolean }) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-xl bg-volty-ink/20"
+          className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-xl bg-indigo-950/30"
         >
           <motion.div
             initial={{ top: '-10%' }}
             animate={{ top: ['0%', '100%', '0%'] }}
             transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-            className="absolute left-0 right-0 h-1.5 bg-gradient-to-r from-transparent via-volty-teal to-transparent shadow-[0_0_16px_4px_rgba(46,196,182,0.75)]"
+            className="absolute left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#78b8f9] to-transparent shadow-[0_0_18px_4px_rgba(120,184,249,0.75)]"
           />
-          <div className="absolute bottom-2 left-2 flex items-center gap-1.5 rounded-lg border-2 border-volty-ink bg-volty-shell px-2 py-1 font-mono text-[10px] font-bold text-volty-ink shadow-ink-sm">
-            <Scan className="h-3 w-3 animate-pulse text-volty-accent" />
-            VOLTY SCANNING...
+          <div className="absolute bottom-2 left-2 flex items-center gap-1.5 rounded-lg border border-[#78b8f9]/40 bg-black/85 px-2 py-1 font-mono text-[10px] font-semibold text-[#78b8f9]">
+            <Scan className="h-3 w-3 animate-pulse" aria-hidden="true" />
+            GEMINI SCANNING...
           </div>
         </motion.div>
       )}
@@ -101,12 +101,12 @@ export function PrivacyBlurImage({
   const isBlurred = Boolean(protectedMode && !unblurred);
 
   return (
-    <div className={`relative overflow-hidden rounded-xl border-2 border-volty-ink bg-volty-ink ${className}`}>
+    <div className={`relative overflow-hidden rounded-xl border border-white/12 bg-[#09090d] ${className}`}>
       <motion.img
         src={src}
         alt={alt}
         animate={{
-          filter: isBlurred ? 'blur(12px) brightness(0.75)' : 'blur(0px) brightness(1)',
+          filter: isBlurred ? 'blur(12px) brightness(0.65)' : 'blur(0px) brightness(1)',
           scale: isBlurred ? 1.06 : 1
         }}
         transition={{ type: 'spring', stiffness: 180, damping: 22 }}
@@ -121,12 +121,12 @@ export function PrivacyBlurImage({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, scale: 0.94 }}
-            className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-1.5 bg-volty-ink/35 p-2 text-center backdrop-blur-[2px]"
+            className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-1.5 bg-black/45 p-2 text-center backdrop-blur-[2px]"
           >
-            <div className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-volty-ink bg-volty-yellow text-volty-ink shadow-ink-sm">
-              <Lock className="h-3.5 w-3.5" />
+            <div className="flex h-7 w-7 items-center justify-center rounded-full border border-[#78b8f9]/50 bg-[#5667ff]/25 text-[#78b8f9]">
+              <Lock className="h-3.5 w-3.5" aria-hidden="true" />
             </div>
-            <span className="rounded-md border border-volty-ink bg-volty-shell px-2 py-0.5 text-[10px] font-bold text-volty-ink">
+            <span className="rounded-md border border-white/15 bg-black/85 px-2 py-0.5 text-[10px] font-semibold text-gray-200">
               Hidden Until Verified
             </span>
           </motion.div>
@@ -137,9 +137,9 @@ export function PrivacyBlurImage({
         <motion.div
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          className="absolute bottom-1.5 right-1.5 z-10 flex items-center gap-1 rounded-md border border-volty-ink bg-volty-teal px-2 py-0.5 font-mono text-[10px] font-extrabold text-volty-ink"
+          className="absolute bottom-1.5 right-1.5 z-10 flex items-center gap-1 rounded-md border border-emerald-400/40 bg-emerald-950/90 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-300"
         >
-          <Unlock className="h-3 w-3" />
+          <Unlock className="h-3 w-3" aria-hidden="true" />
           UNLOCKED
         </motion.div>
       )}
@@ -151,7 +151,7 @@ const AGENTS_META = [
   {
     id: 'SCANNING' as PipelineStage,
     title: '1. Photo Scanner',
-    desc: 'Reads stickers, color & model',
+    desc: 'Gemini vision clue extraction',
     icon: Eye
   },
   {
@@ -163,7 +163,7 @@ const AGENTS_META = [
   {
     id: 'VERIFYING' as PipelineStage,
     title: '3. Ownership Check',
-    desc: 'Asks 2 secret clue questions',
+    desc: '2-step secret verification',
     icon: MessageSquare
   },
   {
@@ -191,39 +191,39 @@ export function AgentPipelineStrip({ activeStage }: { activeStage: PipelineStage
           <motion.div
             key={agent.id}
             animate={{ y: isCurrent ? -2 : 0 }}
-            className={`relative flex items-start gap-2.5 rounded-xl border-2 border-volty-ink p-2.5 transition-colors ${
+            className={`relative flex items-start gap-2.5 rounded-xl border p-3 transition-colors ${
               isCurrent
                 ? agent.id === 'VERIFIED'
-                  ? 'bg-volty-teal/25 shadow-ink-sm'
-                  : 'bg-volty-yellow/35 shadow-ink-sm'
+                  ? 'border-emerald-400/60 bg-emerald-500/10 shadow-[0_0_24px_-6px_rgba(16,185,129,0.45)]'
+                  : 'border-[#78b8f9]/60 bg-[#5667ff]/15 shadow-[0_0_24px_-6px_rgba(86,103,255,0.5)]'
                 : isDone
-                ? 'bg-volty-teal/15'
-                : 'bg-volty-shell'
+                ? 'border-emerald-500/30 bg-[#121215]'
+                : 'border-white/10 bg-[#121215]/85'
             }`}
           >
             <div
-              className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 border-volty-ink ${
+              className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border ${
                 isCurrent
                   ? agent.id === 'VERIFIED'
-                    ? 'bg-volty-teal text-volty-ink'
-                    : 'bg-volty-accent text-white'
+                    ? 'border-emerald-400/50 bg-emerald-500/20 text-emerald-300'
+                    : 'border-[#78b8f9]/50 bg-[#5667ff]/25 text-[#78b8f9]'
                   : isDone
-                  ? 'bg-volty-teal text-volty-ink'
-                  : 'bg-volty-field text-volty-ink'
+                  ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-300'
+                  : 'border-white/10 bg-white/5 text-gray-400'
               }`}
             >
-              {isDone && !isCurrent ? <CheckCircle2 className="h-4 w-4" /> : <Icon className="h-4 w-4" />}
+              {isDone && !isCurrent ? <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> : <Icon className="h-4 w-4" aria-hidden="true" />}
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center justify-between gap-1">
-                <span className="truncate text-xs font-extrabold text-volty-ink">
+                <span className="truncate text-xs font-bold text-white">
                   {agent.title}
                 </span>
                 {isCurrent && (
-                  <span className="h-2.5 w-2.5 shrink-0 rounded-full border border-volty-ink bg-volty-accent animate-pulse" />
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-[#78b8f9] animate-pulse shadow-[0_0_8px_#78b8f9]" />
                 )}
               </div>
-              <div className="truncate text-[10px] font-medium text-volty-muted">{agent.desc}</div>
+              <div className="truncate text-[10px] font-medium text-gray-400">{agent.desc}</div>
             </div>
           </motion.div>
         );
@@ -246,14 +246,15 @@ export function ToastBanner({
           initial={{ opacity: 0, y: 20, scale: 0.95 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 12, scale: 0.95 }}
-          className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 rounded-xl border-2 border-volty-ink bg-volty-teal px-4 py-3 text-xs font-bold text-volty-ink shadow-ink"
+          className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 rounded-xl border border-[#78b8f9]/50 bg-[#121215]/95 px-4 py-3 text-xs font-semibold text-white shadow-[0_18px_40px_-10px_rgba(86,103,255,0.65)] backdrop-blur-xl"
         >
-          <Sparkles className="h-4 w-4 shrink-0" />
+          <Sparkles className="h-4 w-4 shrink-0 text-[#78b8f9]" aria-hidden="true" />
           <span>{message}</span>
           <button
             type="button"
             onClick={onDismiss}
-            className="ml-2 rounded px-1 hover:bg-volty-ink/10"
+            aria-label="Dismiss notification"
+            className="ml-2 rounded px-1 text-gray-400 hover:bg-white/10 hover:text-white"
           >
             ✕
           </button>

@@ -6,24 +6,15 @@ import { CampusStoreProvider } from '@/components/CampusStoreProvider';
 import { LoginScreen } from '@/components/LoginScreen';
 import { StudentDashboard } from '@/components/StudentDashboard';
 import { AdminDashboard } from '@/components/AdminDashboard';
-import { InkwellScrollComic } from '@/components/ui/inkwell-scroll-comic';
-
-const CASETRACE_CAPTIONS = [
-  'Chapter I. Every campus mystery starts the same way: a misplaced item and a ticking clock.',
-  'Across the library, labs, and quad, clues wait to be connected.',
-  'Then CaseTrace wakes up—scanning photos, stickers, and timestamps.',
-  'Four AI agents—Scanner, Matcher, Verifier, and Handoff—work together for you.',
-  'Privacy stays locked behind the shield until true ownership is proven.',
-  'Until one verified match unlocks your 6-digit Campus Pickup PIN.',
-];
+import { Component as ModernHeroSection } from '@/components/ui/modren-and-stunning-hero-section';
 
 export default function HomePage() {
-  const { user, ready } = useAuth();
+  const { user, ready, demoSignIn } = useAuth();
 
   if (!ready) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-volty-paper font-mono text-xs font-bold text-volty-ink">
-        WAKING UP VOLTY &amp; CASETRACE DESK...
+      <div className="flex min-h-screen items-center justify-center bg-black font-mono text-xs font-bold text-[#78b8f9]">
+        INITIALIZING CASETRACE INTELLIGENCE...
       </div>
     );
   }
@@ -31,21 +22,13 @@ export default function HomePage() {
   return (
     <CampusStoreProvider>
       {!user ? (
-        <div className="scroll-smooth">
-          {/* Hero Section: Inkwell Scroll Comic */}
-          <section aria-label="CaseTrace Story Hero" className="relative border-b-2 border-volty-ink">
-            <InkwellScrollComic
-              height="min(100svh, 820px)"
-              name="CaseTrace"
-              assets="/comic/"
-              captions={CASETRACE_CAPTIONS}
-              outro="Every lost item has a trail. Let's find yours."
-              cta={{ label: 'Go to Login ↓', href: '#login-section' }}
-            />
-          </section>
+        <div className="scroll-smooth bg-black">
+          <ModernHeroSection
+            onQuickStudentDemo={() => demoSignIn('student')}
+            onQuickOfficerDemo={() => demoSignIn('officer')}
+          />
 
-          {/* Login Section directly below Hero */}
-          <section id="login-section">
+          <section id="login-section" className="border-t border-white/10">
             <LoginScreen />
           </section>
         </div>

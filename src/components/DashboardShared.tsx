@@ -25,36 +25,36 @@ export function DashboardTopBar({
   actions: React.ReactNode;
 }) {
   return (
-    <header className="sticky top-0 z-30 border-b-2 border-volty-ink bg-volty-shell/95 px-4 py-3 backdrop-blur-md lg:px-8">
+    <header className="sticky top-0 z-30 border-b border-white/10 bg-black/80 px-4 py-3 backdrop-blur-xl lg:px-8">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className={`flex h-10 w-10 items-center justify-center rounded-xl border-2 border-volty-ink shadow-ink-sm ${iconBgClass}`}>
+          <div className={`flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 shadow-lg ${iconBgClass}`}>
             {icon}
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-lg font-extrabold tracking-tight">CaseTrace</span>
-              <span className={`rounded-md border border-volty-ink px-2 py-0.5 font-mono text-[10px] font-extrabold ${badgeBgClass}`}>
+              <span className="font-display text-lg font-bold tracking-tight text-white">CaseTrace</span>
+              <span className={`rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold ${badgeBgClass}`}>
                 {badgeText}
               </span>
             </div>
-            <p className="text-xs font-medium text-volty-muted">{subtitle}</p>
+            <p className="text-xs font-medium text-gray-400">{subtitle}</p>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
           {actions}
-          <div className="flex items-center gap-2 rounded-xl border-2 border-volty-ink bg-volty-paper px-2.5 py-1">
-            <div className="flex h-6 w-6 items-center justify-center rounded-full border border-volty-ink bg-volty-yellow font-mono text-[10px] font-extrabold">
+          <div className="flex items-center gap-2 rounded-xl border border-white/15 bg-[#121215] px-2.5 py-1">
+            <div className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-b from-[#6b7ef9] to-[#4c60ef] font-mono text-[10px] font-bold text-white">
               {user?.avatarInitials}
             </div>
-            <span className="hidden text-xs font-extrabold sm:inline">{user?.name}</span>
+            <span className="hidden text-xs font-semibold text-gray-200 sm:inline">{user?.name}</span>
             <button
               type="button"
               onClick={onSignOut}
               aria-label="Switch Account or Sign Out"
               title="Switch Account / Sign Out"
-              className="rounded-lg p-1 text-volty-ink hover:bg-volty-accent hover:text-white"
+              className="rounded-lg p-1 text-gray-400 transition hover:bg-white/10 hover:text-white"
             >
               <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -68,23 +68,23 @@ export function DashboardTopBar({
 export function MetricCard({
   label,
   value,
-  valueClass = 'text-volty-ink'
+  valueClass = 'text-white'
 }: {
   label: string;
   value: number | string;
   valueClass?: string;
 }) {
   return (
-    <div className="volty-card rounded-2xl p-4">
-      <div className="text-xs font-bold text-volty-muted">{label}</div>
-      <div className={`mt-1 font-mono text-2xl font-extrabold ${valueClass}`}>{value}</div>
+    <div className="obsidian-card rounded-2xl p-4 transition hover:border-white/25">
+      <div className="text-xs font-semibold text-gray-400">{label}</div>
+      <div className={`mt-1 font-mono text-2xl font-bold ${valueClass}`}>{value}</div>
     </div>
   );
 }
 
 export function ItemSummaryCard({
   item,
-  idClass = 'text-volty-ink',
+  idClass = 'text-[#78b8f9]',
   protectedMode = false,
   unblurred = false,
   subtitle
@@ -96,7 +96,7 @@ export function ItemSummaryCard({
   subtitle?: string;
 }) {
   return (
-    <div className="flex gap-3 rounded-2xl border-2 border-volty-ink bg-volty-shell p-3.5 shadow-ink-sm">
+    <div className="obsidian-card flex gap-3 rounded-2xl p-3.5 transition hover:border-white/25">
       {protectedMode ? (
         <PrivacyBlurImage
           src={item.imageUrl}
@@ -109,16 +109,16 @@ export function ItemSummaryCard({
         <img
           src={item.imageUrl}
           alt={item.title}
-          className="h-16 w-20 shrink-0 rounded-xl border-2 border-volty-ink object-cover"
+          className="h-16 w-20 shrink-0 rounded-xl border border-white/12 bg-[#09090d] object-cover"
         />
       )}
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-2">
           <span className={`font-mono text-[10px] font-bold ${idClass}`}>{item.id}</span>
-          <span className="text-[11px] font-bold text-volty-muted">{item.zone}</span>
+          <span className="text-[11px] font-medium text-gray-400">{item.zone}</span>
         </div>
-        <div className="truncate text-sm font-extrabold">{item.title}</div>
-        <p className="mt-0.5 line-clamp-2 text-xs font-medium text-volty-muted">
+        <div className="truncate text-sm font-bold text-white">{item.title}</div>
+        <p className="mt-0.5 line-clamp-2 text-xs text-gray-400">
           {subtitle || item.description}
         </p>
       </div>
