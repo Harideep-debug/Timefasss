@@ -192,7 +192,10 @@ export function DashboardSidebarShell({
   );
 
   return (
-    <div className="relative isolate flex min-h-screen text-volty-ink">
+    <div
+      data-a11y-contrast={highContrast ? 'true' : 'false'}
+      className="relative isolate flex min-h-screen text-volty-ink"
+    >
       {/* Live WebGL LazyFloatPool Dashboard Background (paused in High-Contrast A11y mode) */}
       <div
         className={`pointer-events-none fixed inset-0 z-0 overflow-hidden ${

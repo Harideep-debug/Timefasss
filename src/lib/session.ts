@@ -3,12 +3,17 @@ import { UserRole, UserSession } from './types';
 
 export const SESSION_COOKIE_NAME = 'casetrace_session';
 
+const globalForSecret = globalThis as typeof globalThis & {
+  __casetraceEphemeralSecret?: string;
+};
+
 function getSecret(): string {
-  return (
-    process.env.SESSION_SECRET ||
-    process.env.GEMINI_API_KEY ||
-    'casetrace_dev_ephemeral_secret_2026'
-  );
+  if (process.env.SESSION_SECRET) return process.env.SESSION_SECRET;
+  if (process.env.GEMINI_API_KEY) return process.env.GEMINI_API_KEY;
+  if (!globalForSecret.__casetraceEphemeralSecret) {
+    globalForSecret.__casetraceEphemeralSecret = crypto.randomBytes(32).toString('hex');
+  }
+  return globalForSecret.__casetraceEphemeralSecret;
 }
 
 export interface SignedSessionPayload {

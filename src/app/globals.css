@@ -115,3 +115,17 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: #5c574f;
 }
+
+/* Calm UI / High-Contrast Accessibility Mode */
+[data-a11y-contrast="true"] .volty-card {
+  background: #ffffff;
+  border-width: 2.5px;
+  border-color: #141414;
+}
+
+[data-a11y-contrast="true"] *,
+[data-a11y-contrast="true"] *::before,
+[data-a11y-contrast="true"] *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}
