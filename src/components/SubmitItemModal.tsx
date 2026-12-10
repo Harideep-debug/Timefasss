@@ -153,7 +153,7 @@ export function SubmitItemModal({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-volty-ink/50 p-4 backdrop-blur-sm"
         >
           <motion.div
             ref={dialogRef}
@@ -163,12 +163,12 @@ export function SubmitItemModal({
             initial={{ opacity: 0, scale: 0.96, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
-            className="obsidian-card relative w-full max-w-xl overflow-hidden rounded-2xl"
+            className="volty-card w-full max-w-xl overflow-hidden rounded-2xl"
           >
-            <div className="flex items-center justify-between border-b border-white/10 bg-[#09090d] px-5 py-3.5">
+            <div className="flex items-center justify-between border-b-2 border-volty-ink bg-volty-shell px-5 py-3.5">
               <div className="flex items-center gap-2">
-                <Scan className="h-4 w-4 text-[#78b8f9]" aria-hidden="true" />
-                <h3 id="submit-modal-title" className="font-display text-base font-bold text-white">
+                <Scan className="h-4 w-4 text-volty-accent" aria-hidden="true" />
+                <h3 id="submit-modal-title" className="text-base font-extrabold text-volty-ink">
                   {type === 'lost' ? 'Report Lost Item' : 'Submit Found Evidence'}
                 </h3>
               </div>
@@ -176,16 +176,16 @@ export function SubmitItemModal({
                 type="button"
                 aria-label="Close modal"
                 onClick={onClose}
-                className="rounded-lg p-1 text-gray-400 transition hover:bg-white/10 hover:text-white"
+                className="rounded-lg border-2 border-transparent p-1 text-volty-ink hover:border-volty-ink hover:bg-volty-paper"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 
-            <div className="border-b border-white/10 bg-[#5667ff]/10 px-5 py-3">
-              <div className="mb-2 flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#78b8f9]">
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                1-Click Demo Presets (Instant Gemini Vision Scan)
+            <div className="border-b-2 border-volty-ink bg-volty-yellow/25 px-5 py-3">
+              <div className="mb-2 flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-volty-ink">
+                <Sparkles className="h-3.5 w-3.5 text-volty-accent" />
+                1-Click Judge Presets (Instant Volty AI Scan)
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {JUDGE_PRESETS.map((preset, idx) => (
@@ -193,7 +193,7 @@ export function SubmitItemModal({
                     key={preset.label}
                     type="button"
                     onClick={() => applyPreset(idx)}
-                    className="rounded-lg border border-white/15 bg-[#121215] px-2.5 py-1 text-[11px] font-semibold text-gray-200 transition hover:border-[#78b8f9]/60 hover:text-white"
+                    className="rounded-lg border-2 border-volty-ink bg-volty-shell px-2.5 py-1 text-[11px] font-bold text-volty-ink transition hover:bg-volty-yellow"
                   >
                     {preset.label}
                   </button>
@@ -202,14 +202,14 @@ export function SubmitItemModal({
             </div>
 
             <form onSubmit={handleFormSubmit} className="space-y-4 p-5">
-              <div className="grid grid-cols-2 gap-2 rounded-xl border border-white/10 bg-[#09090d] p-1">
+              <div className="grid grid-cols-2 gap-2 rounded-xl border-2 border-volty-ink bg-volty-paper p-1">
                 <button
                   type="button"
                   onClick={() => setType('lost')}
-                  className={`rounded-lg py-1.5 text-xs font-bold transition ${
+                  className={`rounded-lg py-1.5 text-xs font-extrabold transition ${
                     type === 'lost'
-                      ? 'bg-amber-500/20 text-amber-300 border border-amber-400/40'
-                      : 'text-gray-400 hover:text-white'
+                      ? 'border-2 border-volty-ink bg-volty-yellow text-volty-ink shadow-ink-sm'
+                      : 'text-volty-muted hover:text-volty-ink'
                   }`}
                 >
                   Lost Report
@@ -217,10 +217,10 @@ export function SubmitItemModal({
                 <button
                   type="button"
                   onClick={() => setType('found')}
-                  className={`rounded-lg py-1.5 text-xs font-bold transition ${
+                  className={`rounded-lg py-1.5 text-xs font-extrabold transition ${
                     type === 'found'
-                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
-                      : 'text-gray-400 hover:text-white'
+                      ? 'border-2 border-volty-ink bg-volty-teal text-volty-ink shadow-ink-sm'
+                      : 'text-volty-muted hover:text-volty-ink'
                   }`}
                 >
                   Found Evidence
@@ -229,12 +229,12 @@ export function SubmitItemModal({
 
               <div className="grid gap-4 sm:grid-cols-12">
                 <div className="sm:col-span-5">
-                  <div className="relative h-36 overflow-hidden rounded-xl border border-white/12 bg-[#09090d]">
+                  <div className="relative h-36 overflow-hidden rounded-xl border-2 border-volty-ink bg-volty-ink">
                     <img src={imageUrl} alt="Preview" className="h-full w-full object-cover" />
                     <EvidenceScanBeam active={scanning} />
                   </div>
-                  <label className="obsidian-btn-secondary mt-2.5 flex cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold text-gray-200">
-                    <Upload className="h-3.5 w-3.5 text-[#78b8f9]" aria-hidden="true" />
+                  <label className="volty-btn mt-2.5 flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-volty-shell px-3 py-1.5 text-xs font-bold text-volty-ink">
+                    <Upload className="h-3.5 w-3.5 text-volty-accent" />
                     Upload Photo
                     <input type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
                   </label>
@@ -242,23 +242,23 @@ export function SubmitItemModal({
 
                 <div className="space-y-3 sm:col-span-7">
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-gray-300">Item Title</label>
+                    <label className="mb-1 block text-xs font-bold text-volty-ink">Item Title</label>
                     <input
                       type="text"
                       required
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
                       placeholder="e.g. Matte Black Sony Earbuds"
-                      className="w-full rounded-xl border border-white/15 bg-[#09090d] px-3 py-2 text-xs font-medium text-white outline-none focus:border-[#78b8f9]"
+                      className="w-full rounded-xl border-2 border-volty-ink/30 bg-volty-field px-3 py-2 text-xs font-semibold text-volty-ink outline-none focus:border-volty-ink"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="mb-1 block text-xs font-semibold text-gray-300">Category</label>
+                      <label className="mb-1 block text-xs font-bold text-volty-ink">Category</label>
                       <select
                         value={category}
                         onChange={(e) => setCategory(e.target.value as ItemCategory)}
-                        className="w-full rounded-xl border border-white/15 bg-[#09090d] px-2.5 py-2 text-xs font-medium text-white outline-none focus:border-[#78b8f9]"
+                        className="w-full rounded-xl border-2 border-volty-ink/30 bg-volty-field px-2.5 py-2 text-xs font-semibold text-volty-ink outline-none focus:border-volty-ink"
                       >
                         {CATEGORIES.map((c) => (
                           <option key={c} value={c}>{c}</option>
@@ -266,11 +266,11 @@ export function SubmitItemModal({
                       </select>
                     </div>
                     <div>
-                      <label className="mb-1 block text-xs font-semibold text-gray-300">Campus Zone</label>
+                      <label className="mb-1 block text-xs font-bold text-volty-ink">Campus Zone</label>
                       <select
                         value={zone}
                         onChange={(e) => setZone(e.target.value as CampusZone)}
-                        className="w-full rounded-xl border border-white/15 bg-[#09090d] px-2.5 py-2 text-xs font-medium text-white outline-none focus:border-[#78b8f9]"
+                        className="w-full rounded-xl border-2 border-volty-ink/30 bg-volty-field px-2.5 py-2 text-xs font-semibold text-volty-ink outline-none focus:border-volty-ink"
                       >
                         {ZONES.map((z) => (
                           <option key={z} value={z}>{z}</option>
@@ -279,34 +279,34 @@ export function SubmitItemModal({
                     </div>
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-gray-300">Distinguishing Clues</label>
+                    <label className="mb-1 block text-xs font-bold text-volty-ink">Distinguishing Clues</label>
                     <textarea
                       required
                       rows={3}
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
                       placeholder="Stickers, scratches, course notes, exact location..."
-                      className="w-full rounded-xl border border-white/15 bg-[#09090d] px-3 py-2 text-xs font-medium text-white outline-none focus:border-[#78b8f9]"
+                      className="w-full rounded-xl border-2 border-volty-ink/30 bg-volty-field px-3 py-2 text-xs font-semibold text-volty-ink outline-none focus:border-volty-ink"
                     />
                   </div>
                 </div>
               </div>
 
-              <div className="flex justify-end gap-2.5 border-t border-white/10 pt-3">
+              <div className="flex justify-end gap-2.5 border-t-2 border-volty-ink/15 pt-3">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="obsidian-btn-secondary rounded-xl px-4 py-2 text-xs font-semibold"
+                  className="rounded-xl border-2 border-volty-ink bg-volty-shell px-4 py-2 text-xs font-bold text-volty-ink hover:bg-volty-paper"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={scanning}
-                  className="obsidian-btn-primary flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold disabled:opacity-60"
+                  className="volty-btn flex items-center gap-1.5 rounded-xl bg-volty-accent px-4 py-2 text-xs font-extrabold text-white hover:bg-volty-accentDeep disabled:opacity-60"
                 >
-                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                  {scanning ? 'Scanning Clues...' : 'Run Vision Scan & Match'}
+                  <Sparkles className="h-3.5 w-3.5" />
+                  {scanning ? 'Volty Scanning...' : 'Run Vision Scan & Match'}
                 </button>
               </div>
             </form>

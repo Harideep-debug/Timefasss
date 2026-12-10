@@ -9,49 +9,53 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        obsidian: {
-          bg: "#000000",
-          surface: "#09090d",
-          card: "#121215",
-          elevated: "#18181d",
-          border: "rgba(255, 255, 255, 0.12)",
-          sky: "#78b8f9",
-          indigo: "#5667ff",
-          deep: "#4d2ff9",
-          text: "#ededef",
-          muted: "#9ca3af"
+        volty: {
+          paper: "#f4efe5",
+          shell: "#fffdf8",
+          field: "#faf7f0",
+          ink: "#23252d",
+          accent: "#ff6b4b",
+          accentDeep: "#e5532f",
+          teal: "#2ec4b6",
+          yellow: "#ffc53d",
+          muted: "#5c574f"
         }
       },
       fontFamily: {
-        sans: ["Inter", "Segoe UI", "system-ui", "sans-serif"],
-        display: ["Space Grotesk", "Inter", "system-ui", "sans-serif"],
+        sans: ["Sora", "Segoe UI", "system-ui", "sans-serif"],
+        display: ["Sora", "Segoe UI", "system-ui", "sans-serif"],
         mono: ["JetBrains Mono", "Consolas", "ui-monospace", "monospace"]
       },
+      boxShadow: {
+        ink: "4px 5px 0 rgba(35, 37, 45, 0.9)",
+        "ink-sm": "3px 3px 0 rgba(35, 37, 45, 0.9)",
+        "ink-lg": "8px 9px 0 rgba(35, 37, 45, 0.9)"
+      },
       keyframes: {
-        "floo-orb-spin": {
+        "orb-spin": {
           to: { transform: "rotate(360deg)" }
         },
-        "floo-underline-draw": {
+        "underline-draw": {
           to: { strokeDashoffset: "0" }
         },
-        "floo-button-sweep": {
+        "button-sweep": {
           "0%, 60%": { left: "-60%" },
           "100%": { left: "130%" }
         },
-        "floo-caret-blink": {
+        "caret-blink": {
           "50%": { opacity: "0" }
         },
-        "floo-rise": {
-          from: { opacity: "0", transform: "translateY(16px)" },
+        rise: {
+          from: { opacity: "0", transform: "translateY(14px)" },
           to: { opacity: "1", transform: "translateY(0)" }
         }
       },
       animation: {
-        "orb-spin": "floo-orb-spin 18s linear infinite",
-        "underline-draw": "floo-underline-draw 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards",
-        "button-sweep": "floo-button-sweep 3.4s ease-in-out infinite",
-        "caret-blink": "floo-caret-blink 0.9s steps(1) infinite",
-        rise: "floo-rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) both"
+        "orb-spin": "orb-spin 18s linear infinite",
+        "underline-draw": "underline-draw 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards",
+        "button-sweep": "button-sweep 3.2s ease-in-out infinite",
+        "caret-blink": "caret-blink 0.95s steps(1) infinite",
+        rise: "rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both"
       }
     }
   },

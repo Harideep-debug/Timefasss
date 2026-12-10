@@ -3,8 +3,8 @@ import './globals.css';
 import { AuthProvider } from '@/components/AuthProvider';
 
 export const metadata: Metadata = {
-  title: 'CaseTrace — AI Lost & Found Detective',
-  description: 'Autonomous Campus Lost & Found Intelligence powered by collaborative AI agents'
+  title: 'CaseTrace — The Lost & Found Detective',
+  description: 'AI-Powered Campus Lost & Found Coordination Platform guarded by Volty'
 };
 
 export default function RootLayout({
@@ -14,7 +14,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-black text-obsidian-text antialiased selection:bg-obsidian-indigo/35 selection:text-white">
+      <body className="min-h-screen text-volty-ink antialiased selection:bg-volty-accent/25 selection:text-volty-ink">
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>

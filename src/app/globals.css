@@ -3,136 +3,115 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: dark;
-  --paper: #09090d;
-  --ink: #ededef;
-  --accent: #5667ff;
-  --accent-deep: #4d2ff9;
+  color-scheme: light;
+  --paper: #f4efe5;
+  --ink: #23252d;
+  --accent: #ff6b4b;
+  --accent-deep: #e5532f;
   --teal: #2ec4b6;
-  --yellow: #facc15;
-  --shell: #121215;
-  --screen: #050508;
-  --eye: #78b8f9;
-  --muted: #9ca3af;
-  --field: #18181d;
-  --line: 1.5px solid rgba(255, 255, 255, 0.16);
+  --yellow: #ffc53d;
+  --shell: #fffdf8;
+  --screen: #23252d;
+  --eye: #fffdf8;
+  --muted: #5c574f;
+  --field: #faf7f0;
+  --line: 2px solid var(--ink);
   --turn: 0.65s cubic-bezier(0.5, -0.3, 0.25, 1.35);
 }
 
+body {
+  background:
+    radial-gradient(rgba(35, 37, 45, 0.07) 1.2px, transparent 1.3px) 0 0 / 24px 24px,
+    var(--paper);
+  color: var(--ink);
+  font-family: 'Sora', 'Segoe UI', system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+/* Shared Volty Neo-Brutalist Surface Utilities */
+.volty-card {
+  background: linear-gradient(165deg, #fffefb 0%, #fdfaf3 55%, #f7f1e4 100%);
+  border: 2px solid var(--ink);
+  box-shadow: 5px 6px 0 rgba(35, 37, 45, 0.88);
+}
+
+.volty-btn {
+  border: 2px solid var(--ink);
+  box-shadow: 3px 4px 0 rgba(35, 37, 45, 0.9);
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, background-color 0.2s ease;
+}
+
+.volty-btn:hover {
+  transform: translate(-1.5px, -1.5px);
+  box-shadow: 5px 6px 0 rgba(35, 37, 45, 0.9);
+}
+
+.volty-btn:active {
+  transform: translate(2px, 3px);
+  box-shadow: 0 0 0 rgba(35, 37, 45, 0.9);
+}
+
+/* Floo Hero & Dashboard Keyframes */
 @property --a {
-  syntax: "<angle>";
+  syntax: '<angle>';
   inherits: false;
   initial-value: 0deg;
 }
 
 @keyframes floo-orb-spin {
-  to {
-    transform: rotate(360deg);
-  }
+  to { transform: rotate(360deg); }
 }
 
 @keyframes floo-underline-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
+  to { stroke-dashoffset: 0; }
 }
 
 @keyframes floo-button-sweep {
-  0%, 60% {
-    left: -60%;
-  }
-  100% {
-    left: 130%;
-  }
+  0%, 60% { left: -60%; }
+  100% { left: 130%; }
 }
 
 @keyframes floo-caret-blink {
-  50% {
-    opacity: 0;
-  }
+  50% { opacity: 0; }
 }
 
 @keyframes floo-rise {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(16px); }
 }
 
 @keyframes floo-border-rotate {
-  to {
-    --a: 360deg;
-  }
+  to { --a: 360deg; }
 }
 
 .border-gradient-animated {
-  background: conic-gradient(from var(--a), rgba(120, 184, 249, 0.75), rgba(86, 103, 255, 0.9), rgba(77, 47, 249, 0.8), rgba(120, 184, 249, 0.75));
-  animation: floo-border-rotate 4.5s linear infinite;
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
+  background: conic-gradient(from var(--a), #ff6b4b, #ffc53d, #2ec4b6, #ff6b4b);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
-  padding: 1.5px;
+  padding: 2px;
+  animation: floo-border-rotate 5s linear infinite;
 }
 
-body {
-  background-color: #000000;
-  color: #ededef;
-  font-family: Inter, 'Segoe UI', system-ui, sans-serif;
-  overflow-x: hidden;
-}
-
-.obsidian-card {
-  background: linear-gradient(165deg, rgba(24, 24, 29, 0.92) 0%, rgba(18, 18, 21, 0.95) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 18px 42px -18px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  backdrop-filter: blur(12px);
-}
-
-.obsidian-btn-primary {
-  background: linear-gradient(180deg, #6b7ef9 0%, #4c60ef 100%);
-  color: #ffffff;
-  border: 1px solid rgba(120, 184, 249, 0.35);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 10px 28px -10px rgba(86, 103, 255, 0.75);
-  transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease;
-}
-
-.obsidian-btn-primary:hover {
-  transform: translateY(-1px);
-  filter: brightness(1.08);
-}
-
-.obsidian-btn-secondary {
-  background: rgba(255, 255, 255, 0.05);
-  color: #ededef;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
-}
-
-.obsidian-btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(120, 184, 249, 0.45);
+@media (prefers-reduced-motion: reduce) {
+  .border-gradient-animated {
+    animation: none;
+  }
 }
 
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #09090d;
+  background: #ede6d8;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #27272f;
+  background: #c7bfb0;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3f3f4a;
+  background: #5c574f;
 }

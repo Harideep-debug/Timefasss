@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
 import {
   MapPin,
   Clock,
@@ -10,9 +9,7 @@ import {
   Check,
   Send,
   Sparkles,
-  ExternalLink,
-  ChevronDown,
-  ChevronUp
+  ExternalLink
 } from 'lucide-react';
 import { CaseItem, MatchCase } from '@/lib/types';
 import { ConfidenceRing, PrivacyBlurImage } from './MotionWidgets';
@@ -26,8 +23,8 @@ interface StudentVerificationPanelProps {
 }
 
 /**
- * Interactive 2-step ownership verification chat, expandable AI signal breakdown,
- * and Campus Recovery Pass panel for students claiming a matched item.
+ * Focused 2-step ownership verification chat and Campus Recovery Pass panel
+ * for students claiming a matched campus item.
  */
 export function StudentVerificationPanel({
   selectedMatch,
@@ -39,11 +36,10 @@ export function StudentVerificationPanel({
   const [answerInput, setAnswerInput] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [copiedPin, setCopiedPin] = useState(false);
-  const [showSignals, setShowSignals] = useState(false);
 
   if (!selectedMatch || !lostItem || !foundItem) {
     return (
-      <div className="obsidian-card sticky top-24 rounded-2xl p-8 text-center text-sm font-medium text-gray-400">
+      <div className="volty-card sticky top-24 rounded-2xl p-8 text-center text-sm font-semibold text-volty-muted">
         Select a match on the left to verify ownership and get your Pickup PIN.
       </div>
     );
@@ -72,26 +68,19 @@ export function StudentVerificationPanel({
     setTimeout(() => setCopiedPin(false), 2000);
   };
 
-  const signals = [
-    { label: 'Visual & Clues (40%)', value: selectedMatch.breakdown.visualScore, bar: 'bg-[#78b8f9]' },
-    { label: 'Campus Zone (25%)', value: selectedMatch.breakdown.locationScore, bar: 'bg-[#5667ff]' },
-    { label: 'Timestamp Fit (20%)', value: selectedMatch.breakdown.timestampScore, bar: 'bg-emerald-400' },
-    { label: 'Keyword Overlap (15%)', value: selectedMatch.breakdown.descriptionScore, bar: 'bg-amber-400' }
-  ];
-
   return (
-    <div className="obsidian-card sticky top-24 rounded-2xl overflow-hidden">
+    <div className="volty-card sticky top-24 rounded-2xl overflow-hidden">
       <div className="p-4 space-y-4">
-        <div className="flex items-center justify-between border-b border-white/10 pb-3">
-          <div className="min-w-0">
-            <div className="text-xs font-semibold text-[#78b8f9]">
+        <div className="flex items-center justify-between border-b-2 border-volty-ink/15 pb-3">
+          <div>
+            <div className="text-xs font-bold text-volty-muted">
               {selectedMatch.status === 'verified_handoff'
                 ? 'Verification Complete'
                 : `Ownership Check · Step ${currentStep} of 2`}
             </div>
-            <div className="truncate text-sm font-bold text-white">{lostItem.title}</div>
+            <div className="text-sm font-extrabold">{lostItem.title}</div>
           </div>
-          <ConfidenceRing score={selectedMatch.overallConfidence} size={48} />
+          <ConfidenceRing score={selectedMatch.overallConfidence} size={46} />
         </div>
 
         <PrivacyBlurImage
@@ -103,44 +92,40 @@ export function StudentVerificationPanel({
         />
 
         {selectedMatch.handoffPass && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="rounded-xl border border-emerald-400/40 bg-emerald-500/10 p-3.5 shadow-[0_0_24px_-8px_rgba(16,185,129,0.5)]"
-          >
+          <div className="rounded-xl border-2 border-volty-ink bg-volty-teal/25 p-3.5 shadow-ink-sm">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-emerald-300">
+              <span className="text-xs font-extrabold uppercase">
                 {selectedMatch.handedOverAt ? 'Handover Complete ✓' : 'Ready for Pickup!'}
               </span>
-              <span className="rounded border border-emerald-400/30 bg-black/50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-emerald-200">
+              <span className="rounded border border-volty-ink bg-volty-shell px-1.5 py-0.5 font-mono text-[10px] font-bold">
                 {selectedMatch.handoffPass.passCode}
               </span>
             </div>
 
-            <div className="mt-2.5 flex items-center justify-between rounded-xl border border-white/15 bg-black/60 px-3 py-2">
+            <div className="mt-2.5 flex items-center justify-between rounded-xl border-2 border-volty-ink bg-volty-shell px-3 py-2">
               <div>
-                <div className="flex items-center gap-1 text-[10px] font-medium text-gray-400">
-                  <KeyRound className="h-3 w-3 text-emerald-400" aria-hidden="true" />
+                <div className="flex items-center gap-1 text-[10px] font-bold text-volty-muted">
+                  <KeyRound className="h-3 w-3 text-volty-ink" aria-hidden="true" />
                   6-Digit Pickup PIN
                 </div>
-                <div className="font-mono text-xl font-bold tracking-widest text-white">
+                <div className="font-mono text-xl font-extrabold tracking-widest">
                   {selectedMatch.handoffPass.pin}
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => handleCopy(selectedMatch.handoffPass!.pin)}
-                className="obsidian-btn-secondary flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-bold text-emerald-200"
+                className="volty-btn flex items-center gap-1 rounded-lg bg-volty-yellow px-2.5 py-1.5 text-[11px] font-extrabold"
               >
                 {copiedPin ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
                 {copiedPin ? 'Copied' : 'Copy'}
               </button>
             </div>
 
-            <div className="mt-2.5 space-y-1.5 text-xs font-medium text-gray-200">
+            <div className="mt-2.5 space-y-1.5 text-xs font-semibold">
               <div className="flex items-center justify-between gap-2">
                 <span className="flex items-center gap-1.5">
-                  <MapPin className="h-3.5 w-3.5 text-[#78b8f9] shrink-0" aria-hidden="true" />
+                  <MapPin className="h-3.5 w-3.5 text-volty-accent shrink-0" aria-hidden="true" />
                   <span>{selectedMatch.handoffPass.deskLocation}</span>
                 </span>
                 {selectedMatch.handoffPass.mapsUrl && (
@@ -148,34 +133,33 @@ export function StudentVerificationPanel({
                     href={selectedMatch.handoffPass.mapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/5 px-2 py-0.5 text-[10px] font-bold text-[#78b8f9] hover:bg-white/15 shrink-0"
+                    className="inline-flex items-center gap-1 rounded-md border border-volty-ink bg-volty-shell px-2 py-0.5 text-[10px] font-extrabold text-volty-ink hover:bg-volty-yellow shrink-0"
                   >
                     Maps <ExternalLink className="h-2.5 w-2.5" aria-hidden="true" />
                   </a>
                 )}
               </div>
-              <div className="flex items-center gap-1.5 text-gray-400">
+              <div className="flex items-center gap-1.5">
                 <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>{selectedMatch.handoffPass.pickupWindow}</span>
               </div>
             </div>
-          </motion.div>
+          </div>
         )}
 
-        {/* Verification Chat */}
-        <div className="rounded-xl border border-white/12 bg-[#09090d] overflow-hidden">
+        <div className="rounded-xl border-2 border-volty-ink bg-volty-field overflow-hidden">
           <div className="max-h-44 space-y-2 overflow-y-auto p-3" aria-live="polite">
             {selectedMatch.verificationChat.map((msg) => (
               <div
                 key={msg.id}
-                className={`rounded-xl border px-3 py-2 text-xs leading-relaxed ${
+                className={`rounded-xl border-2 border-volty-ink px-3 py-2 text-xs ${
                   msg.sender === 'claimant'
-                    ? 'ml-6 border-[#5667ff]/40 bg-[#5667ff]/15 text-white'
-                    : 'mr-3 border-white/10 bg-[#141419] text-gray-200'
+                    ? 'ml-6 bg-volty-yellow/45 font-semibold'
+                    : 'mr-3 bg-volty-shell font-medium'
                 }`}
               >
-                <div className="mb-0.5 font-mono text-[9px] font-bold uppercase text-[#78b8f9]">
-                  {msg.sender === 'claimant' ? 'You' : 'Volty AI Verifier'}
+                <div className="mb-0.5 font-mono text-[9px] font-bold uppercase text-volty-muted">
+                  {msg.sender === 'claimant' ? 'You' : 'Volty AI'}
                 </div>
                 {msg.text}
               </div>
@@ -183,9 +167,9 @@ export function StudentVerificationPanel({
           </div>
 
           {selectedMatch.status !== 'verified_handoff' && (
-            <div className="border-t border-white/10 bg-[#121215] p-2.5 space-y-2">
-              <div className="flex items-center gap-1.5 text-[11px] font-medium text-gray-400">
-                <Sparkles className="h-3 w-3 text-[#78b8f9] shrink-0" aria-hidden="true" />
+            <div className="border-t-2 border-volty-ink bg-volty-shell p-2.5 space-y-2">
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-volty-muted">
+                <Sparkles className="h-3 w-3 text-volty-accent shrink-0" aria-hidden="true" />
                 <span>Describe a sticker, color, course label, or spot where you lost it.</span>
               </div>
 
@@ -196,52 +180,17 @@ export function StudentVerificationPanel({
                   onChange={(e) => setAnswerInput(e.target.value)}
                   placeholder="Type your ownership detail..."
                   aria-label="Type your ownership verification answer"
-                  className="flex-1 rounded-xl border border-white/15 bg-[#09090d] px-3 py-2 text-xs font-medium text-white placeholder-gray-500 outline-none focus:border-[#78b8f9]"
+                  className="flex-1 rounded-xl border-2 border-volty-ink/30 bg-volty-field px-3 py-2 text-xs font-semibold outline-none focus:border-volty-ink"
                 />
                 <button
                   type="submit"
                   disabled={submitting || !answerInput.trim()}
                   aria-label="Submit verification answer"
-                  className="obsidian-btn-primary rounded-xl px-3.5 py-2 disabled:opacity-50"
+                  className="volty-btn rounded-xl bg-volty-accent px-3.5 py-2 text-white disabled:opacity-50"
                 >
                   <Send className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               </form>
-            </div>
-          )}
-        </div>
-
-        {/* Interactive AI Signal Breakdown Toggle */}
-        <div className="rounded-xl border border-white/10 bg-[#09090d] overflow-hidden">
-          <button
-            type="button"
-            onClick={() => setShowSignals((v) => !v)}
-            className="flex w-full items-center justify-between px-3 py-2.5 text-left text-xs font-bold text-gray-300 transition hover:bg-white/5 hover:text-white"
-          >
-            <span>Inspect AI Signal Breakdown ({selectedMatch.overallConfidence}%)</span>
-            {showSignals ? <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" /> : <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />}
-          </button>
-          {showSignals && (
-            <div className="space-y-2.5 border-t border-white/10 p-3">
-              {signals.map((sig) => (
-                <div key={sig.label} className="space-y-1">
-                  <div className="flex justify-between text-[11px]">
-                    <span className="text-gray-300">{sig.label}</span>
-                    <span className="font-mono font-bold text-white">{sig.value}%</span>
-                  </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      animate={{ width: `${sig.value}%` }}
-                      transition={{ duration: 0.5 }}
-                      className={`h-full rounded-full ${sig.bar}`}
-                    />
-                  </div>
-                </div>
-              ))}
-              <p className="border-t border-white/10 pt-2 text-[11px] leading-relaxed text-gray-400">
-                {selectedMatch.reasoning}
-              </p>
             </div>
           )}
         </div>

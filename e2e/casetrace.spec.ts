@@ -1,11 +1,16 @@
 import { test, expect } from '@playwright/test';
 
-test('Full CaseTrace E2E: Modern Hero -> Volty Login -> Student 2-step Verify -> Admin Handover', async ({ page }) => {
+test('Full CaseTrace E2E: Hero -> Volty Login -> Student 2-step Verify -> Admin Handover', async ({ page }) => {
   const pageErrors: string[] = [];
   page.on('pageerror', (err) => pageErrors.push(err.message));
 
+  // 1. Load Hero + Volty Login
+  const comicAssetPromise = page.waitForResponse((res) =>
+    res.url().includes('/comic/panel-walk.webp') && res.status() === 200
+  );
   await page.goto('/');
-  await expect(page.getByText('Recover what')).toBeVisible();
+  await comicAssetPromise;
+
   await expect(page.getByText('Beep boop. Who goes there?')).toBeVisible();
 
   // 2. Student Instant Demo Sign-In

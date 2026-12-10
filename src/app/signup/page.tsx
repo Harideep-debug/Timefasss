@@ -17,7 +17,7 @@ export default function SignUpPage() {
 
   if (!ready) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-black font-mono text-xs font-bold text-[#78b8f9]">
+      <div className="flex min-h-screen items-center justify-center bg-volty-paper font-mono text-xs font-bold text-volty-ink">
         WAKING UP VOLTY...
       </div>
     );

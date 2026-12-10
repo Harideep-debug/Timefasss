@@ -201,10 +201,10 @@ export function LoginScreen({ initialMode = 'signin' }: { initialMode?: 'signin'
 
   return (
     <div className="scene" ref={sceneRef}>
-      <div className="mb-6 flex items-center gap-2 rounded-full border border-white/15 bg-obsidian-card px-4 py-1.5 text-xs font-bold text-obsidian-text shadow-lg">
-        <span className="h-2.5 w-2.5 rounded-full bg-obsidian-indigo shadow-[0_0_10px_#5667ff]" aria-hidden="true" />
+      <div className="mb-6 flex items-center gap-2 rounded-full border-2 border-volty-ink bg-volty-shell px-4 py-1.5 text-xs font-bold shadow-ink-sm">
+        <span className="h-2.5 w-2.5 rounded-full bg-volty-accent" aria-hidden="true" />
         <span>CaseTrace</span>
-        <span className="text-obsidian-muted font-medium">· Campus Lost &amp; Found AI</span>
+        <span className="text-volty-muted font-medium">· Campus Lost &amp; Found AI</span>
       </div>
 
       <main className="stage">
@@ -227,16 +227,16 @@ export function LoginScreen({ initialMode = 'signin' }: { initialMode?: 'signin'
           <span className="hand hand--l" aria-hidden="true" />
           <span className="hand hand--r" aria-hidden="true" />
 
-          <div className="mb-4 grid grid-cols-2 gap-1.5 rounded-xl border border-white/10 bg-[#09090d] p-1" role="tablist" aria-label="Authentication Mode">
+          <div className="mb-4 grid grid-cols-2 gap-1.5 rounded-xl border-2 border-volty-ink bg-volty-paper p-1" role="tablist" aria-label="Authentication Mode">
             <button
               type="button"
               role="tab"
               aria-selected={mode === 'signin'}
               onClick={() => switchMode('signin')}
-              className={`rounded-lg py-1.5 text-xs font-bold transition ${
+              className={`rounded-lg py-1.5 text-xs font-extrabold transition ${
                 mode === 'signin'
-                  ? 'bg-gradient-to-b from-[#6b7ef9] to-[#4c60ef] text-white shadow'
-                  : 'text-gray-400 hover:text-white'
+                  ? 'border-2 border-volty-ink bg-volty-yellow text-volty-ink shadow-ink-sm'
+                  : 'text-volty-muted hover:text-volty-ink'
               }`}
             >
               Sign In
@@ -246,10 +246,10 @@ export function LoginScreen({ initialMode = 'signin' }: { initialMode?: 'signin'
               role="tab"
               aria-selected={mode === 'signup'}
               onClick={() => switchMode('signup')}
-              className={`rounded-lg py-1.5 text-xs font-bold transition ${
+              className={`rounded-lg py-1.5 text-xs font-extrabold transition ${
                 mode === 'signup'
-                  ? 'bg-gradient-to-b from-[#6b7ef9] to-[#4c60ef] text-white shadow'
-                  : 'text-gray-400 hover:text-white'
+                  ? 'border-2 border-volty-ink bg-volty-teal text-volty-ink shadow-ink-sm'
+                  : 'text-volty-muted hover:text-volty-ink'
               }`}
             >
               Create Account
@@ -395,10 +395,10 @@ export function LoginScreen({ initialMode = 'signin' }: { initialMode?: 'signin'
               type="button"
               aria-pressed={role === 'student'}
               onClick={() => setRole('student')}
-              className={`rounded-lg border py-1.5 text-xs font-bold transition ${
+              className={`rounded-lg border-2 py-1.5 text-xs font-bold transition ${
                 role === 'student'
-                  ? 'border-obsidian-sky bg-obsidian-indigo/25 text-white'
-                  : 'border-white/10 bg-[#0b0b0f] text-gray-400 hover:text-white'
+                  ? 'border-volty-ink bg-volty-yellow text-volty-ink'
+                  : 'border-volty-ink/25 bg-volty-field text-volty-muted hover:text-volty-ink'
               }`}
             >
               Student
@@ -407,10 +407,10 @@ export function LoginScreen({ initialMode = 'signin' }: { initialMode?: 'signin'
               type="button"
               aria-pressed={role === 'officer'}
               onClick={() => setRole('officer')}
-              className={`rounded-lg border py-1.5 text-xs font-bold transition ${
+              className={`rounded-lg border-2 py-1.5 text-xs font-bold transition ${
                 role === 'officer'
-                  ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200'
-                  : 'border-white/10 bg-[#0b0b0f] text-gray-400 hover:text-white'
+                  ? 'border-volty-ink bg-volty-teal text-volty-ink'
+                  : 'border-volty-ink/25 bg-volty-field text-volty-muted hover:text-volty-ink'
               }`}
             >
               Desk Officer
@@ -451,7 +451,7 @@ export function LoginScreen({ initialMode = 'signin' }: { initialMode?: 'signin'
             </span>
           </button>
 
-          <div className="mt-3 text-center text-xs font-medium text-gray-400">
+          <div className="mt-3 text-center text-xs font-semibold text-volty-muted">
             {mode === 'signin' ? (
               <>
                 New to CaseTrace?{' '}
@@ -461,7 +461,7 @@ export function LoginScreen({ initialMode = 'signin' }: { initialMode?: 'signin'
                     e.preventDefault();
                     switchMode('signup');
                   }}
-                  className="font-bold text-obsidian-sky underline decoration-obsidian-indigo decoration-2"
+                  className="font-extrabold text-volty-ink underline decoration-volty-accent decoration-2"
                 >
                   Create an account
                 </Link>
@@ -475,7 +475,7 @@ export function LoginScreen({ initialMode = 'signin' }: { initialMode?: 'signin'
                     e.preventDefault();
                     switchMode('signin');
                   }}
-                  className="font-bold text-emerald-300 underline decoration-emerald-400 decoration-2"
+                  className="font-extrabold text-volty-ink underline decoration-volty-teal decoration-2"
                 >
                   Sign in here
                 </Link>
@@ -501,7 +501,7 @@ export function LoginScreen({ initialMode = 'signin' }: { initialMode?: 'signin'
                   router.push('/');
                 }
               }}
-              className="obsidian-btn-secondary rounded-xl px-4 py-2 text-xs font-bold text-white"
+              className="volty-btn rounded-xl bg-volty-shell px-3.5 py-2 text-xs font-bold text-volty-ink hover:bg-volty-paper"
             >
               G Continue with Google
             </button>
@@ -509,14 +509,14 @@ export function LoginScreen({ initialMode = 'signin' }: { initialMode?: 'signin'
           <button
             type="button"
             onClick={() => handleDemo('student')}
-            className="obsidian-btn-secondary rounded-xl px-4 py-2 text-xs font-bold text-obsidian-sky"
+            className="volty-btn rounded-xl bg-volty-shell px-3.5 py-2 text-xs font-bold text-volty-ink hover:bg-volty-yellow"
           >
             ⚡ Instant Demo: Student (Aarav)
           </button>
           <button
             type="button"
             onClick={() => handleDemo('officer')}
-            className="obsidian-btn-secondary rounded-xl px-4 py-2 text-xs font-bold text-emerald-300"
+            className="volty-btn rounded-xl bg-volty-shell px-3.5 py-2 text-xs font-bold text-volty-ink hover:bg-volty-teal"
           >
             🛡️ Instant Demo: Desk Officer
           </button>
@@ -524,7 +524,7 @@ export function LoginScreen({ initialMode = 'signin' }: { initialMode?: 'signin'
         {googleError && (
           <div
             role="alert"
-            className="mt-3 max-w-md rounded-xl border border-rose-500/40 bg-rose-500/15 px-3.5 py-2 text-center text-xs font-semibold text-rose-200"
+            className="mt-3 max-w-md rounded-xl border-2 border-volty-ink bg-volty-accent/15 px-3.5 py-2 text-center text-xs font-bold text-volty-ink"
           >
             Google Sign-In Error: {googleError}
           </div>
