@@ -1,67 +1,216 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, LogOut } from 'lucide-react';
+import { ArrowRight, LogOut, Menu, X } from 'lucide-react';
 import { CaseItem, UserSession } from '@/lib/types';
 import { PrivacyBlurImage } from './MotionWidgets';
 
-export function DashboardTopBar({
-  icon,
-  iconBgClass,
-  badgeText,
-  badgeBgClass,
-  subtitle,
+export interface SidebarNavItem {
+  id: string;
+  label: string;
+  icon: React.ReactNode;
+  badge?: number | string;
+}
+
+/**
+ * Full-height Volty-themed Sidebar Shell for Student and Admin dashboards.
+ * Features a sticky left navigation sidebar on desktop and a slide-over drawer on mobile.
+ */
+export function DashboardSidebarShell({
+  brandIcon,
+  brandIconBgClass,
+  roleLabel,
+  roleBadgeClass,
+  navItems,
+  activeNavId,
+  onSelectNav,
+  sidebarActions,
   user,
   onSignOut,
-  actions
+  topBarRight,
+  mainId,
+  children
 }: {
-  icon: React.ReactNode;
-  iconBgClass: string;
-  badgeText: string;
-  badgeBgClass: string;
-  subtitle: string;
+  brandIcon: React.ReactNode;
+  brandIconBgClass: string;
+  roleLabel: string;
+  roleBadgeClass: string;
+  navItems: SidebarNavItem[];
+  activeNavId: string;
+  onSelectNav: (id: string) => void;
+  sidebarActions: React.ReactNode;
   user: UserSession | null;
   onSignOut: () => void;
-  actions: React.ReactNode;
+  topBarRight?: React.ReactNode;
+  mainId: string;
+  children: React.ReactNode;
 }) {
-  return (
-    <header className="sticky top-0 z-30 border-b-2 border-volty-ink bg-volty-shell/95 px-4 py-3 backdrop-blur-md lg:px-8">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className={`flex h-10 w-10 items-center justify-center rounded-xl border-2 border-volty-ink shadow-ink-sm ${iconBgClass}`}>
-            {icon}
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-lg font-extrabold tracking-tight">CaseTrace</span>
-              <span className={`rounded-md border border-volty-ink px-2 py-0.5 font-mono text-[10px] font-extrabold ${badgeBgClass}`}>
-                {badgeText}
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mobileOpen]);
+
+  const sidebarContent = (
+    <div className="flex h-full flex-col justify-between p-4">
+      <div className="space-y-6">
+        {/* Brand Header */}
+        <div className="flex items-center justify-between gap-2 border-b-2 border-volty-ink/15 pb-4">
+          <div className="flex items-center gap-3">
+            <div
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-volty-ink shadow-ink-sm ${brandIconBgClass}`}
+            >
+              {brandIcon}
+            </div>
+            <div>
+              <div className="text-base font-extrabold tracking-tight text-volty-ink">
+                CaseTrace
+              </div>
+              <span
+                className={`inline-block rounded border border-volty-ink px-1.5 py-0.5 font-mono text-[9px] font-extrabold ${roleBadgeClass}`}
+              >
+                {roleLabel}
               </span>
             </div>
-            <p className="text-xs font-medium text-volty-muted">{subtitle}</p>
           </div>
+          <button
+            type="button"
+            aria-label="Close navigation menu"
+            onClick={() => setMobileOpen(false)}
+            className="rounded-lg border-2 border-volty-ink p-1 text-volty-ink lg:hidden"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          {actions}
-          <div className="flex items-center gap-2 rounded-xl border-2 border-volty-ink bg-volty-paper px-2.5 py-1">
-            <div className="flex h-6 w-6 items-center justify-center rounded-full border border-volty-ink bg-volty-yellow font-mono text-[10px] font-extrabold">
-              {user?.avatarInitials}
-            </div>
-            <span className="hidden text-xs font-extrabold sm:inline">{user?.name}</span>
-            <button
-              type="button"
-              onClick={onSignOut}
-              aria-label="Switch Account or Sign Out"
-              title="Switch Account / Sign Out"
-              className="rounded-lg p-1 text-volty-ink hover:bg-volty-accent hover:text-white"
-            >
-              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
+        {/* Navigation Links */}
+        <nav aria-label="Dashboard Navigation" className="space-y-1.5">
+          <div className="px-2 pb-1 font-mono text-[10px] font-bold uppercase tracking-wider text-volty-muted">
+            Workspace
           </div>
+          {navItems.map((item) => {
+            const isActive = item.id === activeNavId;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-current={isActive ? 'page' : undefined}
+                onClick={() => {
+                  onSelectNav(item.id);
+                  setMobileOpen(false);
+                }}
+                className={`flex w-full items-center justify-between gap-2 rounded-xl border-2 px-3 py-2.5 text-left text-xs font-extrabold transition ${
+                  isActive
+                    ? 'border-volty-ink bg-volty-yellow text-volty-ink shadow-ink-sm'
+                    : 'border-transparent text-volty-muted hover:border-volty-ink/25 hover:bg-volty-paper hover:text-volty-ink'
+                }`}
+              >
+                <span className="flex items-center gap-2.5 truncate">
+                  {item.icon}
+                  <span className="truncate">{item.label}</span>
+                </span>
+                {item.badge !== undefined && (
+                  <span className="rounded-md border border-volty-ink bg-volty-shell px-1.5 py-0.5 font-mono text-[10px] font-extrabold text-volty-ink">
+                    {item.badge}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Quick Actions */}
+        <div className="space-y-2 border-t-2 border-volty-ink/15 pt-4">
+          <div className="px-2 font-mono text-[10px] font-bold uppercase tracking-wider text-volty-muted">
+            Quick Actions
+          </div>
+          <div className="space-y-2">{sidebarActions}</div>
         </div>
       </div>
-    </header>
+
+      {/* Bottom Profile & Switch Account */}
+      <div className="mt-6 rounded-2xl border-2 border-volty-ink bg-volty-paper p-3 shadow-ink-sm">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-volty-ink bg-volty-yellow font-mono text-xs font-extrabold text-volty-ink">
+            {user?.avatarInitials}
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-xs font-extrabold text-volty-ink">{user?.name}</div>
+            <div className="truncate font-mono text-[10px] font-bold text-volty-muted">
+              {user?.badgeId}
+            </div>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={onSignOut}
+          className="volty-btn mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl bg-volty-shell px-3 py-1.5 text-xs font-extrabold text-volty-ink hover:bg-volty-accent hover:text-white"
+        >
+          <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+          Switch Account / Sign Out
+        </button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="flex min-h-screen text-volty-ink">
+      <a
+        href={`#${mainId}`}
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:border-2 focus:border-volty-ink focus:bg-volty-yellow focus:px-3 focus:py-2 focus:text-xs focus:font-bold"
+      >
+        Skip to main content
+      </a>
+
+      {/* Desktop Sticky Sidebar */}
+      <aside className="hidden w-64 shrink-0 border-r-2 border-volty-ink bg-volty-shell lg:sticky lg:top-0 lg:block lg:h-screen">
+        {sidebarContent}
+      </aside>
+
+      {/* Mobile Drawer Backdrop */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-40 flex lg:hidden">
+          <div
+            className="fixed inset-0 bg-volty-ink/50 backdrop-blur-xs"
+            onClick={() => setMobileOpen(false)}
+          />
+          <aside className="relative z-50 h-full w-72 max-w-[85vw] border-r-2 border-volty-ink bg-volty-shell shadow-2xl">
+            {sidebarContent}
+          </aside>
+        </div>
+      )}
+
+      {/* Main Content Column */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Compact Top Strip */}
+        <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b-2 border-volty-ink bg-volty-shell/95 px-4 py-3 backdrop-blur-md lg:px-8">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              aria-label="Open navigation menu"
+              onClick={() => setMobileOpen(true)}
+              className="volty-btn flex h-9 w-9 items-center justify-center rounded-xl bg-volty-paper text-volty-ink lg:hidden"
+            >
+              <Menu className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <div className="text-xs font-extrabold uppercase tracking-wider text-volty-muted">
+              {navItems.find((n) => n.id === activeNavId)?.label || 'Dashboard'}
+            </div>
+          </div>
+
+          {topBarRight && <div className="flex items-center gap-2">{topBarRight}</div>}
+        </header>
+
+        <main id={mainId} className="mx-auto w-full max-w-6xl flex-1 space-y-5 p-4 lg:p-8">
+          {children}
+        </main>
+      </div>
+    </div>
   );
 }
 
@@ -135,7 +284,6 @@ export function DashboardAnimatedBanner({
       aria-label="Dashboard Quick Intelligence Banner"
       className="volty-card relative overflow-hidden rounded-2xl p-5 sm:p-6"
     >
-      {/* Subtle ambient rotating Volty orb */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -right-24 -top-28 h-72 w-72 animate-orb-spin rounded-full bg-[conic-gradient(from_0deg,#ff6b4b,#ffc53d,#2ec4b6,#ff6b4b)] opacity-25 blur-3xl"
@@ -173,7 +321,6 @@ export function DashboardAnimatedBanner({
           </p>
         </div>
 
-        {/* Animated Gradient Border Composer + Sweep CTA */}
         <div className="animate-rise lg:col-span-6 flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="relative flex-1 rounded-2xl bg-volty-shell p-2.5 pl-4 shadow-ink-sm">
             <div className="pointer-events-none absolute -inset-px rounded-[17px] border-gradient-animated" />
