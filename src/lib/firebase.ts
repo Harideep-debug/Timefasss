@@ -1,13 +1,5 @@
-import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
-import {
-  getAuth,
-  getRedirectResult,
-  GoogleAuthProvider,
-  signInWithPopup,
-  signInWithRedirect,
-  type User
-} from 'firebase/auth';
-import { getFirestore, doc, setDoc } from 'firebase/firestore';
+import type { FirebaseApp } from 'firebase/app';
+import type { User } from 'firebase/auth';
 import { CaseItem, MatchCase, UserRole, UserSession } from './types';
 
 const REDIRECT_ROLE_KEY = 'casetrace_google_redirect_role';
@@ -32,8 +24,9 @@ export function isFirebaseConfigured(): boolean {
   return Boolean(cfg.apiKey && cfg.projectId);
 }
 
-function ensureFirebaseApp(): FirebaseApp | null {
+async function ensureFirebaseApp(): Promise<FirebaseApp | null> {
   if (!isFirebaseConfigured()) return null;
+  const { initializeApp, getApps, getApp } = await import('firebase/app');
   return getApps().length > 0 ? getApp() : initializeApp(getFirebaseConfig());
 }
 
@@ -83,10 +76,13 @@ function formatFirebaseAuthError(err: unknown): string {
 }
 
 export async function signInWithGoogleFirebase(role: UserRole): Promise<UserSession | null> {
-  const app = ensureFirebaseApp();
+  const app = await ensureFirebaseApp();
   if (!app) {
     throw new Error('Firebase is not configured. Add NEXT_PUBLIC_FIREBASE_* keys to .env.local.');
   }
+  const { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect } = await import(
+    'firebase/auth'
+  );
   const auth = getAuth(app);
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
@@ -120,22 +116,28 @@ export async function signInWithGoogleFirebase(role: UserRole): Promise<UserSess
 }
 
 export async function checkGoogleRedirectResult(): Promise<UserSession | null> {
-  const app = ensureFirebaseApp();
+  if (typeof window === 'undefined') return null;
+  let pendingRole: string | null = null;
+  try {
+    pendingRole = sessionStorage.getItem(REDIRECT_ROLE_KEY);
+  } catch {
+    return null;
+  }
+  if (!pendingRole) return null;
+
+  const app = await ensureFirebaseApp();
   if (!app) return null;
   try {
+    const { getAuth, getRedirectResult } = await import('firebase/auth');
     const auth = getAuth(app);
     const result = await getRedirectResult(auth);
     if (!result?.user) return null;
 
-    let role: UserRole = 'student';
-    if (typeof window !== 'undefined') {
-      try {
-        const stored = sessionStorage.getItem(REDIRECT_ROLE_KEY);
-        if (stored === 'officer' || stored === 'student') role = stored;
-        sessionStorage.removeItem(REDIRECT_ROLE_KEY);
-      } catch {
-        // ignore
-      }
+    const role: UserRole = pendingRole === 'officer' ? 'officer' : 'student';
+    try {
+      sessionStorage.removeItem(REDIRECT_ROLE_KEY);
+    } catch {
+      // ignore
     }
     return userToSession(result.user, role);
   } catch {
@@ -144,9 +146,10 @@ export async function checkGoogleRedirectResult(): Promise<UserSession | null> {
 }
 
 export async function syncCaseToFirestore(item: CaseItem): Promise<void> {
-  const app = ensureFirebaseApp();
+  const app = await ensureFirebaseApp();
   if (!app) return;
   try {
+    const { getFirestore, doc, setDoc } = await import('firebase/firestore');
     const db = getFirestore(app);
     const { hiddenAnswers: _secret, ...safeClues } = item.clues;
     await setDoc(doc(db, 'cases', item.id), { ...item, clues: safeClues });
@@ -156,9 +159,10 @@ export async function syncCaseToFirestore(item: CaseItem): Promise<void> {
 }
 
 export async function syncMatchToFirestore(match: MatchCase): Promise<void> {
-  const app = ensureFirebaseApp();
+  const app = await ensureFirebaseApp();
   if (!app) return;
   try {
+    const { getFirestore, doc, setDoc } = await import('firebase/firestore');
     const db = getFirestore(app);
     await setDoc(doc(db, 'matches', match.id), match);
   } catch {
