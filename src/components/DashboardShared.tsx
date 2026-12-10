@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import dynamic from 'next/dynamic';
-import { ArrowRight, LogOut, Menu, X } from 'lucide-react';
+import { ArrowRight, Contrast, LogOut, Menu, X } from 'lucide-react';
 import { CaseItem, UserSession } from '@/lib/types';
 import { PrivacyBlurImage } from './MotionWidgets';
 import LiquidGlassExpandableSidebar, {
@@ -70,15 +70,50 @@ export function DashboardSidebarShell({
   children: React.ReactNode;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [highContrast, setHighContrast] = useState(false);
 
   useEffect(() => {
-    if (!mobileOpen) return;
+    try {
+      if (localStorage.getItem('casetrace_a11y_contrast') === '1') {
+        setHighContrast(true);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const toggleHighContrast = () => {
+    setHighContrast((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('casetrace_a11y_contrast', next ? '1' : '0');
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+
+  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMobileOpen(false);
+      if (e.key === 'Escape') {
+        setMobileOpen(false);
+        return;
+      }
+      if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        const tag = (e.target as HTMLElement | null)?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        const searchEl = document.querySelector<HTMLInputElement>('input[type="search"]');
+        if (searchEl) {
+          e.preventDefault();
+          searchEl.focus();
+          searchEl.select();
+        }
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [mobileOpen]);
+  }, []);
 
   const groups: GlassNavGroup[] = useMemo(() => {
     const workspaceGroup: GlassNavGroup = {
@@ -158,10 +193,19 @@ export function DashboardSidebarShell({
 
   return (
     <div className="relative isolate flex min-h-screen text-volty-ink">
-      {/* Live WebGL LazyFloatPool Dashboard Background (256px grid + contrast scrim) */}
-      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
-        <LazyFloatPool height="100vh" resolution={256} interactive={false} />
-        <div className="absolute inset-0 bg-volty-paper/30" />
+      {/* Live WebGL LazyFloatPool Dashboard Background (paused in High-Contrast A11y mode) */}
+      <div
+        className={`pointer-events-none fixed inset-0 z-0 overflow-hidden ${
+          highContrast ? 'bg-volty-paper' : ''
+        }`}
+        aria-hidden="true"
+      >
+        {!highContrast && (
+          <>
+            <LazyFloatPool height="100vh" resolution={256} interactive={false} />
+            <div className="absolute inset-0 bg-volty-paper/30" />
+          </>
+        )}
       </div>
 
       <a
@@ -216,6 +260,21 @@ export function DashboardSidebarShell({
 
           <div className="flex items-center gap-2">
             {topBarRight}
+            <button
+              type="button"
+              onClick={toggleHighContrast}
+              aria-pressed={highContrast}
+              aria-label="Toggle high contrast and pause background motion"
+              title="High Contrast & Pause Motion (/ to search)"
+              className={`volty-btn flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-extrabold ${
+                highContrast
+                  ? 'bg-volty-yellow text-volty-ink'
+                  : 'bg-volty-paper text-volty-ink hover:bg-volty-yellow'
+              }`}
+            >
+              <Contrast className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden md:inline">{highContrast ? 'Calm UI: ON' : 'Calm UI'}</span>
+            </button>
             <button
               type="button"
               onClick={onSignOut}

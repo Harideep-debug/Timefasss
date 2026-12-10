@@ -11,7 +11,8 @@ import {
   Sparkles,
   ExternalLink,
   CalendarPlus,
-  ShieldCheck
+  ShieldCheck,
+  Download
 } from 'lucide-react';
 import { CaseItem, MatchCase } from '@/lib/types';
 import { ConfidenceRing, PrivacyBlurImage } from './MotionWidgets';
@@ -71,6 +72,21 @@ export function StudentVerificationPanel({
     setTimeout(() => setCopiedPin(false), 2000);
   };
 
+  const handleDownloadPass = () => {
+    if (!selectedMatch.handoffPass) return;
+    const pass = selectedMatch.handoffPass;
+    const esc = (s: string) =>
+      s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const html = `<!doctype html><html><head><meta charset="utf-8"><title>CaseTrace Recovery Pass ${esc(pass.passCode)}</title><style>body{font-family:system-ui,sans-serif;background:#faf6ee;color:#141414;padding:32px}.card{max-width:440px;margin:0 auto;background:#fff;border:3px solid #141414;border-radius:18px;padding:24px;box-shadow:6px 6px 0 #141414}.pin{font-family:monospace;font-size:32px;font-weight:800;letter-spacing:6px;background:#ffc53d;border:2px solid #141414;border-radius:12px;padding:10px 14px;text-align:center;margin:14px 0}</style></head><body><div class="card"><h2>CaseTrace Campus Recovery Pass</h2><p><strong>Item:</strong> ${esc(lostItem.title)}</p><p><strong>Pass Code:</strong> ${esc(pass.passCode)}</p><div class="pin">${esc(pass.pin)}</div><p><strong>Pickup Desk:</strong> ${esc(pass.deskLocation)}</p><p><strong>Window:</strong> ${esc(pass.pickupWindow)}</p><p><strong>QR Payload:</strong> <code>${esc(pass.qrPayload || pass.passCode)}</code></p></div></body></html>`;
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${pass.passCode}-recovery-pass.html`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="volty-card sticky top-24 rounded-2xl overflow-hidden">
       <div className="p-4 space-y-4">
@@ -125,14 +141,25 @@ export function StudentVerificationPanel({
                   </div>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => handleCopy(selectedMatch.handoffPass!.pin)}
-                className="volty-btn flex items-center gap-1 rounded-lg bg-volty-yellow px-2.5 py-1.5 text-[11px] font-extrabold shrink-0"
-              >
-                {copiedPin ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
-                {copiedPin ? 'Copied' : 'Copy'}
-              </button>
+              <div className="flex flex-col gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => handleCopy(selectedMatch.handoffPass!.pin)}
+                  className="volty-btn flex items-center justify-center gap-1 rounded-lg bg-volty-yellow px-2.5 py-1.5 text-[11px] font-extrabold"
+                >
+                  {copiedPin ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
+                  {copiedPin ? 'Copied' : 'Copy'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDownloadPass}
+                  aria-label="Download offline Recovery Pass"
+                  className="volty-btn flex items-center justify-center gap-1 rounded-lg bg-volty-paper px-2.5 py-1 text-[10px] font-extrabold"
+                >
+                  <Download className="h-3 w-3" aria-hidden="true" />
+                  Save Pass
+                </button>
+              </div>
             </div>
 
             <div className="mt-2.5 space-y-1.5 text-xs font-semibold">
