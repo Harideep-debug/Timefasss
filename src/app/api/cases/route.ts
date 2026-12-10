@@ -8,7 +8,7 @@ import {
   runServerMatchScan
 } from '@/lib/serverStore';
 import { SESSION_COOKIE_NAME, verifySessionToken } from '@/lib/session';
-import { CampusZone, ItemCategory } from '@/lib/types';
+import { CAMPUS_ZONES, CampusZone, ITEM_CATEGORIES, ItemCategory } from '@/lib/types';
 
 const ALLOWED_IMAGE_PREFIXES = [
   'data:image/png;base64,',
@@ -17,24 +17,6 @@ const ALLOWED_IMAGE_PREFIXES = [
   'data:image/webp;base64,',
   'data:image/gif;base64,',
   'data:image/svg+xml;utf8,'
-];
-
-const ALLOWED_CATEGORIES: ItemCategory[] = [
-  'Electronics',
-  'Audio',
-  'ID & Cards',
-  'Accessories',
-  'Books & Notes',
-  'Keys'
-];
-
-const ALLOWED_ZONES: CampusZone[] = [
-  'Central Library',
-  'Innovation Lab',
-  'Student Union',
-  'Main Cafeteria',
-  'Sports Complex',
-  'Block-C Auditorium'
 ];
 
 const MAX_IMAGE_CHARS = 4_000_000;
@@ -100,7 +82,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (!ALLOWED_CATEGORIES.includes(category) || !ALLOWED_ZONES.includes(zone)) {
+    if (!ITEM_CATEGORIES.includes(category) || !CAMPUS_ZONES.includes(zone)) {
       return NextResponse.json(
         { error: 'Valid campus category and zone are required.' },
         { status: 400 }

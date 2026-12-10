@@ -16,7 +16,7 @@ import {
   BellRing,
   BellOff
 } from 'lucide-react';
-import { CampusZone, ItemCategory, PipelineStage } from '@/lib/types';
+import { CAMPUS_ZONES, CampusZone, ITEM_CATEGORIES, ItemCategory, PipelineStage } from '@/lib/types';
 import { useAuth } from './AuthProvider';
 import { useCampusStore } from './CampusStoreProvider';
 import {
@@ -42,24 +42,6 @@ const STUDENT_PROMPT_WORDS = [
   'Campus ID',
   'Hydro Flask',
   'Central Library'
-];
-
-const BOLO_CATEGORIES: ItemCategory[] = [
-  'Audio',
-  'Electronics',
-  'ID & Cards',
-  'Accessories',
-  'Books & Notes',
-  'Keys'
-];
-
-const BOLO_ZONES: CampusZone[] = [
-  'Central Library',
-  'Innovation Lab',
-  'Student Union',
-  'Main Cafeteria',
-  'Sports Complex',
-  'Block-C Auditorium'
 ];
 
 /**
@@ -249,7 +231,7 @@ export function StudentDashboard() {
               onChange={(e) => setBoloCategory(e.target.value as ItemCategory)}
               className="rounded-lg border-2 border-volty-ink/30 bg-volty-paper px-2.5 py-1 text-xs font-bold outline-none focus:border-volty-ink"
             >
-              {BOLO_CATEGORIES.map((c) => (
+              {ITEM_CATEGORIES.map((c) => (
                 <option key={c} value={c}>
                   {c}
                 </option>
@@ -261,7 +243,7 @@ export function StudentDashboard() {
               onChange={(e) => setBoloZone(e.target.value as CampusZone)}
               className="rounded-lg border-2 border-volty-ink/30 bg-volty-paper px-2.5 py-1 text-xs font-bold outline-none focus:border-volty-ink"
             >
-              {BOLO_ZONES.map((z) => (
+              {CAMPUS_ZONES.map((z) => (
                 <option key={z} value={z}>
                   {z}
                 </option>

@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Upload, Sparkles, Scan, Camera, ShieldAlert } from 'lucide-react';
-import { CampusZone, ItemCategory } from '@/lib/types';
+import { CAMPUS_ZONES, CampusZone, ITEM_CATEGORIES, ItemCategory } from '@/lib/types';
 import { JUDGE_PRESETS } from '@/lib/seedData';
 import { ITEM_ILLUSTRATIONS } from '@/lib/illustrations';
 import { EvidenceScanBeam } from './MotionWidgets';
@@ -22,24 +22,6 @@ interface SubmitItemModalProps {
     imageUrl: string;
   }) => Promise<void>;
 }
-
-const CATEGORIES: ItemCategory[] = [
-  'Audio',
-  'Electronics',
-  'Books & Notes',
-  'ID & Cards',
-  'Accessories',
-  'Keys'
-];
-
-const ZONES: CampusZone[] = [
-  'Central Library',
-  'Innovation Lab',
-  'Student Union',
-  'Main Cafeteria',
-  'Sports Complex',
-  'Block-C Auditorium'
-];
 
 export function SubmitItemModal({
   open,
@@ -284,7 +266,7 @@ export function SubmitItemModal({
                         onChange={(e) => setCategory(e.target.value as ItemCategory)}
                         className="w-full rounded-xl border-2 border-volty-ink/30 bg-volty-field px-2.5 py-2 text-xs font-semibold text-volty-ink outline-none focus:border-volty-ink"
                       >
-                        {CATEGORIES.map((c) => (
+                        {ITEM_CATEGORIES.map((c) => (
                           <option key={c} value={c}>{c}</option>
                         ))}
                       </select>
@@ -296,7 +278,7 @@ export function SubmitItemModal({
                         onChange={(e) => setZone(e.target.value as CampusZone)}
                         className="w-full rounded-xl border-2 border-volty-ink/30 bg-volty-field px-2.5 py-2 text-xs font-semibold text-volty-ink outline-none focus:border-volty-ink"
                       >
-                        {ZONES.map((z) => (
+                        {CAMPUS_ZONES.map((z) => (
                           <option key={z} value={z}>{z}</option>
                         ))}
                       </select>

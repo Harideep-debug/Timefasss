@@ -17,6 +17,15 @@ export type ItemCategory =
   | 'Books & Notes'
   | 'Keys';
 
+export const ITEM_CATEGORIES: readonly ItemCategory[] = [
+  'Audio',
+  'Electronics',
+  'ID & Cards',
+  'Accessories',
+  'Books & Notes',
+  'Keys'
+] as const;
+
 export type CampusZone =
   | 'Central Library'
   | 'Innovation Lab'
@@ -24,6 +33,15 @@ export type CampusZone =
   | 'Main Cafeteria'
   | 'Sports Complex'
   | 'Block-C Auditorium';
+
+export const CAMPUS_ZONES: readonly CampusZone[] = [
+  'Central Library',
+  'Innovation Lab',
+  'Student Union',
+  'Main Cafeteria',
+  'Sports Complex',
+  'Block-C Auditorium'
+] as const;
 
 export type AgentId =
   | 'VISION_AGENT'

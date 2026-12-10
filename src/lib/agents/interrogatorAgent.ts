@@ -1,5 +1,6 @@
 import { GoogleGenAI } from '@google/genai';
 import { CaseItem } from '../types';
+import { parseGeminiJson } from './geminiJson';
 
 export interface InterrogationResult {
   passed: boolean;
@@ -81,8 +82,11 @@ Return STRICT JSON (no markdown):
       model: 'gemini-2.5-flash',
       contents: prompt
     });
-    const text = response.text?.trim() || '';
-    const parsed = JSON.parse(text.replace(/^```json\s*/i, '').replace(/```$/, '').trim());
+    const parsed = parseGeminiJson<{
+      matchesClue?: boolean;
+      confidence?: number;
+      feedback?: string;
+    }>(response.text);
 
     if (parsed.matchesClue) {
       if (questionIndex === 0) {

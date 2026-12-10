@@ -1,5 +1,6 @@
 import { GoogleGenAI } from '@google/genai';
 import { ItemCategory, VisionClues } from '../types';
+import { parseGeminiJson } from './geminiJson';
 
 interface VisionInput {
   title: string;
@@ -166,9 +167,16 @@ Provided Category: ${input.category || 'Unknown'}`;
       contents: parts
     });
 
-    const text = response.text?.trim() || '';
-    const jsonText = text.replace(/^```json\s*/i, '').replace(/```$/, '').trim();
-    const parsed = JSON.parse(jsonText);
+    const parsed = parseGeminiJson<{
+      category?: ItemCategory;
+      primaryColor?: string;
+      secondaryColor?: string;
+      brandOrModel?: string;
+      distinguishingMarks?: string[];
+      verificationQuestions?: [string, string];
+      hiddenAnswers?: [string[], string[]];
+      confidence?: number;
+    }>(response.text);
 
     return {
       category: parsed.category || inferCategory(`${input.title} ${input.description}`, input.category),
