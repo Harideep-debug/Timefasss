@@ -8,6 +8,7 @@ import LiquidGlassExpandableSidebar, {
   type GlassNavGroup,
   type GlassNavItem
 } from './ui/liquid-glass-expandable-sidebar';
+import LazyFloatPool from './ui/lazy-float-pool';
 
 export interface SidebarNavItem {
   id: string;
@@ -154,7 +155,12 @@ export function DashboardSidebarShell({
   );
 
   return (
-    <div className="flex min-h-screen text-volty-ink">
+    <div className="relative isolate flex min-h-screen text-volty-ink">
+      {/* Live WebGL LazyFloatPool Dashboard Background */}
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
+        <LazyFloatPool height="100vh" resolution={512} interactive={false} />
+      </div>
+
       <a
         href={`#${mainId}`}
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:border-2 focus:border-volty-ink focus:bg-volty-yellow focus:px-3 focus:py-2 focus:text-xs focus:font-bold"
@@ -163,7 +169,7 @@ export function DashboardSidebarShell({
       </a>
 
       {/* Desktop Floating Liquid Glass Expandable Sidebar */}
-      <aside className="hidden shrink-0 p-3 lg:sticky lg:top-0 lg:block lg:h-screen">
+      <aside className="relative z-10 hidden shrink-0 p-3 lg:sticky lg:top-0 lg:block lg:h-screen">
         {renderGlassSidebar()}
       </aside>
 
@@ -189,7 +195,7 @@ export function DashboardSidebarShell({
       )}
 
       {/* Main Content Column */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b-2 border-volty-ink bg-volty-shell/95 px-4 py-3 backdrop-blur-md lg:px-8">
           <div className="flex items-center gap-3">
             <button
