@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { UserRole, UserSession } from '@/lib/types';
-import { isFirebaseConfigured, signInWithGoogleFirebase } from '@/lib/firebase';
+import { checkGoogleRedirectResult, isFirebaseConfigured, signInWithGoogleFirebase } from '@/lib/firebase';
 
 interface AuthContextValue {
   user: UserSession | null;
@@ -68,24 +68,42 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(SESSION_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved) as UserSession;
-        setUser(parsed);
-        // Only sync cookie if server doesn't already hold a valid signed session
-        fetch('/api/auth/session')
-          .then((r) => r.json())
-          .then((data) => {
-            if (!data.ok) syncServerSession(parsed);
-          })
-          .catch(() => {});
+    let active = true;
+    (async () => {
+      try {
+        const redirectSession = await checkGoogleRedirectResult();
+        if (redirectSession && active) {
+          setUser(redirectSession);
+          syncServerSession(redirectSession);
+          try {
+            localStorage.setItem(SESSION_KEY, JSON.stringify(redirectSession));
+          } catch {
+            // ignore
+          }
+          return;
+        }
+
+        const saved = localStorage.getItem(SESSION_KEY);
+        if (saved && active) {
+          const parsed = JSON.parse(saved) as UserSession;
+          setUser(parsed);
+          // Only sync cookie if server doesn't already hold a valid signed session
+          fetch('/api/auth/session')
+            .then((r) => r.json())
+            .then((data) => {
+              if (!data.ok) syncServerSession(parsed);
+            })
+            .catch(() => {});
+        }
+      } catch {
+        // ignore storage errors
+      } finally {
+        if (active) setReady(true);
       }
-    } catch {
-      // ignore storage errors
-    } finally {
-      setReady(true);
-    }
+    })();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const persistSession = (session: UserSession | null) => {
@@ -181,6 +199,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const googleSignIn = async (role: UserRole) => {
     try {
       const session = await signInWithGoogleFirebase(role);
+      if (!session) {
+        // Redirect flow initiated
+        return { ok: true };
+      }
       persistSession(session);
       return { ok: true };
     } catch (err) {

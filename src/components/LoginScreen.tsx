@@ -48,6 +48,7 @@ export function LoginScreen({ initialMode = 'signin' }: { initialMode?: 'signin'
   const [spinning, setSpinning] = useState(false);
   const [shake, setShake] = useState(false);
   const [done, setDone] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [googleError, setGoogleError] = useState<string | null>(null);
   const [eyeTarget, setEyeTarget] = useState({ x: 0, y: 0 });
   const [headTilt, setHeadTilt] = useState({ ry: 0, rx: 0 });
@@ -491,9 +492,13 @@ export function LoginScreen({ initialMode = 'signin' }: { initialMode?: 'signin'
           {firebaseEnabled && (
             <button
               type="button"
+              disabled={googleLoading}
               onClick={async () => {
+                if (googleLoading) return;
                 setGoogleError(null);
+                setGoogleLoading(true);
                 const res = await googleSignIn(role);
+                setGoogleLoading(false);
                 if (!res.ok && res.error) {
                   setGoogleError(res.error);
                   say('Google Sign-In hit a snag — check the message below!');
@@ -501,9 +506,9 @@ export function LoginScreen({ initialMode = 'signin' }: { initialMode?: 'signin'
                   router.push('/');
                 }
               }}
-              className="volty-btn rounded-xl bg-volty-shell px-3.5 py-2 text-xs font-bold text-volty-ink hover:bg-volty-paper"
+              className="volty-btn rounded-xl bg-volty-shell px-3.5 py-2 text-xs font-bold text-volty-ink hover:bg-volty-paper disabled:opacity-60"
             >
-              G Continue with Google
+              {googleLoading ? 'Connecting Google...' : 'G Continue with Google'}
             </button>
           )}
           <button
