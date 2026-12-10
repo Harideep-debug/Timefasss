@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { motion } from 'framer-motion';
 import {
   Bot,
@@ -25,7 +26,10 @@ import {
   PrivacyBlurImage,
   ToastBanner
 } from './MotionWidgets';
-import { SubmitItemModal } from './SubmitItemModal';
+const SubmitItemModal = dynamic(
+  () => import('./SubmitItemModal').then((m) => m.SubmitItemModal),
+  { ssr: false }
+);
 import {
   DashboardAnimatedBanner,
   DashboardSidebarShell,

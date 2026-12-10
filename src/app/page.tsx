@@ -1,12 +1,20 @@
 'use client';
 
 import React from 'react';
+import dynamic from 'next/dynamic';
 import { useAuth } from '@/components/AuthProvider';
 import { CampusStoreProvider } from '@/components/CampusStoreProvider';
 import { LoginScreen } from '@/components/LoginScreen';
-import { StudentDashboard } from '@/components/StudentDashboard';
-import { AdminDashboard } from '@/components/AdminDashboard';
 import { InkwellScrollComic } from '@/components/ui/inkwell-scroll-comic';
+
+const StudentDashboard = dynamic(
+  () => import('@/components/StudentDashboard').then((m) => m.StudentDashboard),
+  { ssr: false }
+);
+const AdminDashboard = dynamic(
+  () => import('@/components/AdminDashboard').then((m) => m.AdminDashboard),
+  { ssr: false }
+);
 
 const CASETRACE_CAPTIONS = [
   'Chapter I. Every campus mystery starts the same way: a misplaced item and a ticking clock.',

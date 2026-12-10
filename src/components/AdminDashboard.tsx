@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
 import {
   ShieldCheck,
   Plus,
@@ -18,7 +19,10 @@ import {
 import { useAuth } from './AuthProvider';
 import { useCampusStore } from './CampusStoreProvider';
 import { ConfidenceRing, PrivacyBlurImage, ToastBanner } from './MotionWidgets';
-import { SubmitItemModal } from './SubmitItemModal';
+const SubmitItemModal = dynamic(
+  () => import('./SubmitItemModal').then((m) => m.SubmitItemModal),
+  { ssr: false }
+);
 import {
   DashboardAnimatedBanner,
   DashboardSidebarShell,
