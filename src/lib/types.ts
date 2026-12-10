@@ -47,7 +47,7 @@ export interface VisionClues {
   verificationQuestions: [string, string];
   hiddenAnswers?: [string[], string[]];
   confidence: number;
-  engine: 'gemini-3.5-flash-lite' | 'heuristic-vision';
+  engine: 'gemini-2.5-flash' | 'heuristic-vision';
 }
 
 export interface CaseItem {

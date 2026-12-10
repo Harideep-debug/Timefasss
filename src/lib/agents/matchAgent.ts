@@ -14,8 +14,8 @@ function computeZoneProximity(z1: CampusZone, z2: CampusZone): { score: number; 
   if (z1 === z2) {
     return { score: 100, label: `Same Zone (${z1})` };
   }
-  const a = ZONE_COORDS[z1];
-  const b = ZONE_COORDS[z2];
+  const a = ZONE_COORDS[z1] ?? ZONE_COORDS['Central Library'];
+  const b = ZONE_COORDS[z2] ?? ZONE_COORDS['Central Library'];
   const dist = Math.hypot(a.x - b.x, a.y - b.y);
   const mins = Math.max(2, Math.round(dist * 1.8));
   const score = Math.max(15, Math.round(100 - dist * 16));
@@ -25,6 +25,9 @@ function computeZoneProximity(z1: CampusZone, z2: CampusZone): { score: number; 
 function computeTimestampPlausibility(lostIso: string, foundIso: string): { score: number; label: string } {
   const lostMs = new Date(lostIso).getTime();
   const foundMs = new Date(foundIso).getTime();
+  if (Number.isNaN(lostMs) || Number.isNaN(foundMs)) {
+    return { score: 50, label: 'Timeline unverified' };
+  }
   const diffHours = (foundMs - lostMs) / (1000 * 60 * 60);
 
   if (diffHours < -1) {
@@ -158,7 +161,11 @@ export function runMatchDetectiveAgent(
   }
 
   const results: MatchCase[] = [];
-  let seq = existingMatches.length + 801;
+  const maxExistingSeq = existingMatches.reduce((max, m) => {
+    const num = Number.parseInt(m.id.replace('MATCH-', ''), 10);
+    return Number.isFinite(num) && num > max ? num : max;
+  }, 800);
+  let seq = maxExistingSeq + 1;
 
   // Pre-tokenize once per item and bucket found items by category for O(1) lookup
   const foundByCat = new Map<string, PreTokenizedItem[]>();

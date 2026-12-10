@@ -162,7 +162,7 @@ Provided Category: ${input.category || 'Unknown'}`;
     }
 
     const response = await ai.models.generateContent({
-      model: 'gemini-3.5-flash-lite',
+      model: 'gemini-2.5-flash',
       contents: parts
     });
 
@@ -185,7 +185,7 @@ Provided Category: ${input.category || 'Unknown'}`;
           ? [parsed.hiddenAnswers[0], parsed.hiddenAnswers[1]]
           : extractCluesHeuristic(input).hiddenAnswers,
       confidence: typeof parsed.confidence === 'number' ? parsed.confidence : 0.94,
-      engine: 'gemini-3.5-flash-lite'
+      engine: 'gemini-2.5-flash'
     };
   } catch {
     return extractCluesHeuristic(input);

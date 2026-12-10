@@ -19,6 +19,24 @@ const ALLOWED_IMAGE_PREFIXES = [
   'data:image/svg+xml;utf8,'
 ];
 
+const ALLOWED_CATEGORIES: ItemCategory[] = [
+  'Electronics',
+  'Audio',
+  'ID & Cards',
+  'Accessories',
+  'Books & Notes',
+  'Keys'
+];
+
+const ALLOWED_ZONES: CampusZone[] = [
+  'Central Library',
+  'Innovation Lab',
+  'Student Union',
+  'Main Cafeteria',
+  'Sports Complex',
+  'Block-C Auditorium'
+];
+
 const MAX_IMAGE_CHARS = 4_000_000;
 
 export async function GET() {
@@ -80,6 +98,17 @@ export async function POST(req: NextRequest) {
         { error: 'Title (1-140 chars) and description (1-1200 chars) are required.' },
         { status: 400 }
       );
+    }
+
+    if (!ALLOWED_CATEGORIES.includes(category) || !ALLOWED_ZONES.includes(zone)) {
+      return NextResponse.json(
+        { error: 'Valid campus category and zone are required.' },
+        { status: 400 }
+      );
+    }
+
+    if (Number.isNaN(new Date(timestamp).getTime())) {
+      return NextResponse.json({ error: 'Valid ISO timestamp is required.' }, { status: 400 });
     }
 
     if (imageUrl) {

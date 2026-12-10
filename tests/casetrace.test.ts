@@ -288,6 +288,33 @@ test('API Routes integration: /api/auth/session, /api/cases, /api/analyze, /api/
   });
   const missingVerifyRes = await verifyRoute.POST(missingVerify);
   assert.equal(missingVerifyRes.status, 404);
+
+  // 6. Cases route rejects invalid category or zone with 400
+  const badZoneReq = new NextRequest('http://localhost/api/cases', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      type: 'lost',
+      title: 'Blue Pen',
+      description: 'Found near quad',
+      category: 'Audio',
+      zone: 'InvalidZone'
+    })
+  });
+  const badZoneRes = await casesRoute.POST(badZoneReq);
+  assert.equal(badZoneRes.status, 400);
+
+  // 7. Handover route rejects unverified matchId
+  const unverifiedHandover = new NextRequest('http://localhost/api/cases', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Cookie: `${SESSION_COOKIE_NAME}=${cookie.value}`
+    },
+    body: JSON.stringify({ action: 'handover', matchId: 'MATCH-802' })
+  });
+  const unverifiedHandoverRes = await casesRoute.POST(unverifiedHandover);
+  assert.equal(unverifiedHandoverRes.status, 404);
 });
 
 test('Semantic similarity helper falls back cleanly when GEMINI_API_KEY is unset', async () => {

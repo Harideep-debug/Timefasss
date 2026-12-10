@@ -119,10 +119,14 @@ export async function addServerItem(input: {
     imageUrl: input.imageUrl
   });
 
-  const newId =
-    input.type === 'lost'
-      ? `CASE-${425 + store.items.length}`
-      : `CLUE-${130 + store.items.length}`;
+  const prefix = input.type === 'lost' ? 'CASE-' : 'CLUE-';
+  const baseNum = input.type === 'lost' ? 424 : 129;
+  const maxNum = store.items.reduce((max, item) => {
+    if (!item.id.startsWith(prefix)) return max;
+    const n = Number.parseInt(item.id.slice(prefix.length), 10);
+    return Number.isFinite(n) && n > max ? n : max;
+  }, baseNum);
+  const newId = `${prefix}${maxNum + 1}`;
 
   const newItem: CaseItem = {
     id: newId,
@@ -244,6 +248,17 @@ export async function verifyServerAnswer(input: {
   const foundItem = store.items.find((i) => i.id === match.foundItemId);
   if (!foundItem) return { error: 'Found item not found', status: 404 as const };
 
+  if (match.status === 'verified_handoff' && match.handoffPass) {
+    return {
+      ok: true,
+      passed: true,
+      score: 100,
+      reply: `Already verified! Use Pickup PIN ${match.handoffPass.pin} at ${match.handoffPass.deskLocation}.`,
+      handoffPass: match.handoffPass,
+      state: getSanitizedState()
+    };
+  }
+
   const failures = store.failedAttempts[match.id] || 0;
   if (failures >= MAX_FAILED_ATTEMPTS) {
     return {
@@ -351,9 +366,14 @@ export function adminApproveServerMatch(matchId: string, officerName: string) {
 export function adminConfirmServerHandover(matchId: string, officerName: string) {
   const store = getServerStore();
   const match = store.matches.find((m) => m.id === matchId);
-  if (!match) return null;
+  if (!match || match.status !== 'verified_handoff') return null;
 
-  match.handedOverAt = new Date().toISOString();
+  match.handedOverAt = match.handedOverAt || new Date().toISOString();
+  const lostItem = store.items.find((i) => i.id === match.lostItemId);
+  const foundItem = store.items.find((i) => i.id === match.foundItemId);
+  if (lostItem) lostItem.status = 'verified_handoff';
+  if (foundItem) foundItem.status = 'verified_handoff';
+
   appendLog(store, {
     agent: 'HANDOFF_AGENT',
     level: 'handoff',
