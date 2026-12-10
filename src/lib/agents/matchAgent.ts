@@ -62,7 +62,26 @@ function jaccardOverlap(a: Set<string>, b: Set<string>): number {
   return union === 0 ? 0 : intersection / union;
 }
 
-export function scorePair(lost: CaseItem, found: CaseItem): {
+interface PreTokenizedItem {
+  item: CaseItem;
+  marksTokens: Set<string>;
+  descTokens: Set<string>;
+}
+
+function preTokenize(item: CaseItem): PreTokenizedItem {
+  return {
+    item,
+    marksTokens: tokenize(item.clues.distinguishingMarks.join(' ')),
+    descTokens: tokenize(`${item.title} ${item.description}`)
+  };
+}
+
+export function scorePair(
+  lost: CaseItem,
+  found: CaseItem,
+  preLost?: PreTokenizedItem,
+  preFound?: PreTokenizedItem
+): {
   overallConfidence: number;
   breakdown: SignalBreakdown;
   reasoning: string;
@@ -75,8 +94,8 @@ export function scorePair(lost: CaseItem, found: CaseItem): {
   if (lost.clues.primaryColor.toLowerCase() === found.clues.primaryColor.toLowerCase()) visualScore += 25;
   if (lost.clues.brandOrModel.toLowerCase() === found.clues.brandOrModel.toLowerCase()) visualScore += 20;
   const markOverlap = jaccardOverlap(
-    tokenize(lost.clues.distinguishingMarks.join(' ')),
-    tokenize(found.clues.distinguishingMarks.join(' '))
+    preLost?.marksTokens ?? tokenize(lost.clues.distinguishingMarks.join(' ')),
+    preFound?.marksTokens ?? tokenize(found.clues.distinguishingMarks.join(' '))
   );
   visualScore = Math.min(100, Math.round(visualScore + markOverlap * 30));
 
@@ -90,8 +109,8 @@ export function scorePair(lost: CaseItem, found: CaseItem): {
 
   // 4. Description & Keyword Overlap (15%)
   const descOverlap = jaccardOverlap(
-    tokenize(`${lost.title} ${lost.description}`),
-    tokenize(`${found.title} ${found.description}`)
+    preLost?.descTokens ?? tokenize(`${lost.title} ${lost.description}`),
+    preFound?.descTokens ?? tokenize(`${found.title} ${found.description}`)
   );
   const descriptionScore = Math.min(100, Math.round(descOverlap * 165));
 
@@ -141,17 +160,26 @@ export function runMatchDetectiveAgent(
   const results: MatchCase[] = [];
   let seq = existingMatches.length + 801;
 
+  // Pre-tokenize once per item and bucket found items by category for O(1) lookup
+  const foundByCat = new Map<string, PreTokenizedItem[]>();
+  for (const f of foundItems) {
+    const list = foundByCat.get(f.category) || [];
+    list.push(preTokenize(f));
+    foundByCat.set(f.category, list);
+  }
+
   for (const lost of lostItems) {
+    const preLost = preTokenize(lost);
+    const candidates = foundByCat.get(lost.category) || [];
     let bestFound: CaseItem | null = null;
     let bestScore = -1;
     let bestEval: ReturnType<typeof scorePair> | null = null;
 
-    for (const found of foundItems) {
-      if (lost.category !== found.category) continue;
-      const evaluation = scorePair(lost, found);
+    for (const preFound of candidates) {
+      const evaluation = scorePair(lost, preFound.item, preLost, preFound);
       if (evaluation.overallConfidence > bestScore && evaluation.overallConfidence >= 55) {
         bestScore = evaluation.overallConfidence;
-        bestFound = found;
+        bestFound = preFound.item;
         bestEval = evaluation;
       }
     }

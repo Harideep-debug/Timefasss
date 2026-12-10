@@ -25,10 +25,10 @@ interface StoreData {
 const MAX_FAILED_ATTEMPTS = 5;
 const STORE_FILE = path.join(process.cwd(), '.casetrace-store.json');
 
-declare global {
-  // eslint-disable-next-line no-var
-  var __casetraceStore: StoreData | undefined;
-}
+const globalForStore = globalThis as typeof globalThis & {
+  __casetraceStore?: StoreData;
+  __casetraceWriteTimer?: ReturnType<typeof setTimeout>;
+};
 
 function createFreshStore(): StoreData {
   const items = createInitialItems();
@@ -36,13 +36,15 @@ function createFreshStore(): StoreData {
   return { items, matches, logs, failedAttempts: {} };
 }
 
+/** Schedules a non-blocking async disk write so API routes never stall the event loop. */
 function saveStoreToDisk(store: StoreData) {
   if (process.env.CASETRACE_TEST === '1') return;
-  try {
-    fs.writeFileSync(STORE_FILE, JSON.stringify(store), 'utf8');
-  } catch {
-    // ignore write failures in read-only environments
+  if (globalForStore.__casetraceWriteTimer) {
+    clearTimeout(globalForStore.__casetraceWriteTimer);
   }
+  globalForStore.__casetraceWriteTimer = setTimeout(() => {
+    void fs.promises.writeFile(STORE_FILE, JSON.stringify(store), 'utf8').catch(() => {});
+  }, 50);
 }
 
 function loadStoreFromDisk(): StoreData | null {
@@ -66,10 +68,10 @@ function loadStoreFromDisk(): StoreData | null {
 }
 
 export function getServerStore(): StoreData {
-  if (!globalThis.__casetraceStore) {
-    globalThis.__casetraceStore = loadStoreFromDisk() || createFreshStore();
+  if (!globalForStore.__casetraceStore) {
+    globalForStore.__casetraceStore = loadStoreFromDisk() || createFreshStore();
   }
-  return globalThis.__casetraceStore;
+  return globalForStore.__casetraceStore;
 }
 
 export function sanitizeItemForClient(item: CaseItem): CaseItem {
@@ -365,7 +367,7 @@ export function adminConfirmServerHandover(matchId: string, officerName: string)
 }
 
 export function resetServerStore() {
-  globalThis.__casetraceStore = createFreshStore();
-  saveStoreToDisk(globalThis.__casetraceStore);
+  globalForStore.__casetraceStore = createFreshStore();
+  saveStoreToDisk(globalForStore.__casetraceStore);
   return getSanitizedState();
 }

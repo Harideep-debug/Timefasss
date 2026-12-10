@@ -1,15 +1,34 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from './AuthProvider';
+import { VoltyMood, VoltyRobot } from './VoltyRobot';
 import { UserRole } from '@/lib/types';
 import './robot-login.css';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const pick = <T,>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
 
+function computePasswordStrength(password: string): { score: number; label: string } {
+  let score = 0;
+  if (password.length >= 8) score++;
+  if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score++;
+  if (/\d/.test(password)) score++;
+  if (/[^a-zA-Z0-9]/.test(password)) score++;
+  if (password.length > 0 && score === 0) score = 1;
+  const label =
+    password.length === 0
+      ? 'NOT LOOKING'
+      : ['NOT LOOKING', 'TOO SHORT', 'GETTING THERE', 'STRONG', 'FORT KNOX'][score];
+  return { score, label };
+}
+
+/**
+ * Interactive Volty-guarded authentication card supporting Sign In,
+ * Create Account, Google Sign-In (Firebase), and 1-click campus demos.
+ */
 export function LoginScreen({ initialMode = 'signin' }: { initialMode?: 'signin' | 'signup' }) {
   const { signUp, signIn, googleSignIn, firebaseEnabled, demoSignIn } = useAuth();
   const router = useRouter();
@@ -22,15 +41,16 @@ export function LoginScreen({ initialMode = 'signin' }: { initialMode?: 'signin'
   const [role, setRole] = useState<UserRole>('student');
   const [showPass, setShowPass] = useState(false);
 
-  const [mood, setMood] = useState<'idle' | 'watching' | 'happy' | 'shy' | 'excited' | 'pressed' | 'success'>('idle');
+  const [mood, setMood] = useState<VoltyMood>('idle');
   const [turned, setTurned] = useState(false);
   const [hyped, setHyped] = useState(false);
   const [pressed, setPressed] = useState(false);
   const [spinning, setSpinning] = useState(false);
-  const [blink, setBlink] = useState(false);
   const [shake, setShake] = useState(false);
   const [done, setDone] = useState(false);
   const [googleError, setGoogleError] = useState<string | null>(null);
+  const [eyeTarget, setEyeTarget] = useState({ x: 0, y: 0 });
+  const [headTilt, setHeadTilt] = useState({ ry: 0, rx: 0 });
   const [bubbleText, setBubbleText] = useState(
     initialMode === 'signup'
       ? "Hi. I'm Volty! Let's make your campus badge."
@@ -39,9 +59,6 @@ export function LoginScreen({ initialMode = 'signin' }: { initialMode?: 'signin'
   const [bubbleKey, setBubbleKey] = useState(0);
 
   const sceneRef = useRef<HTMLDivElement>(null);
-  const robotRef = useRef<HTMLDivElement>(null);
-  const head3dRef = useRef<HTMLDivElement>(null);
-  const eyesRef = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
@@ -61,80 +78,26 @@ export function LoginScreen({ initialMode = 'signin' }: { initialMode?: 'signin'
     setMode(nextMode);
     setTurned(false);
     setMood('happy');
+    setGoogleError(null);
     say(
       nextMode === 'signup'
         ? "New recruit? Tell me your name and let's get started!"
-        : "Welcome back! Ready to check your cases?"
+        : 'Welcome back! Ready to check your cases?'
     );
-  };
-
-  const look = (x: number, y: number) => {
-    if (!eyesRef.current) return;
-    eyesRef.current.style.setProperty('--lx', `${x}px`);
-    eyesRef.current.style.setProperty('--ly', `${y}px`);
-  };
-
-  const tilt = (ry: number, rx: number) => {
-    if (!head3dRef.current) return;
-    head3dRef.current.style.setProperty('--ry', `${ry}deg`);
-    head3dRef.current.style.setProperty('--rx', `${rx}deg`);
   };
 
   const followTyping = (val: string) => {
     const ratio = Math.min(val.length / 22, 1);
-    look(-6 + 12 * ratio, 5);
-    tilt(-5 + 10 * ratio, -8);
+    setEyeTarget({ x: -6 + 12 * ratio, y: 5 });
+    setHeadTilt({ ry: -5 + 10 * ratio, rx: -8 });
   };
 
-  let passScore = 0;
-  if (password.length >= 8) passScore++;
-  if (/[a-z]/.test(password) && /[A-Z]/.test(password)) passScore++;
-  if (/\d/.test(password)) passScore++;
-  if (/[^a-zA-Z0-9]/.test(password)) passScore++;
-  if (password.length > 0 && passScore === 0) passScore = 1;
-  const panelLabel =
-    password.length === 0
-      ? 'NOT LOOKING'
-      : ['NOT LOOKING', 'TOO SHORT', 'GETTING THERE', 'STRONG', 'FORT KNOX'][passScore];
-
-  useEffect(() => {
-    let timer: ReturnType<typeof setTimeout>;
-    const loop = () => {
-      timer = setTimeout(() => {
-        if (!done && !turned) {
-          setBlink(true);
-          setTimeout(() => setBlink(false), 150);
-        }
-        loop();
-      }, 2600 + Math.random() * 2600);
-    };
-    loop();
-    return () => clearTimeout(timer);
-  }, [done, turned]);
-
-  useEffect(() => {
-    let raf = false;
-    const onMove = (e: MouseEvent) => {
-      const active = document.activeElement;
-      if (done || (active && active.tagName === 'INPUT') || raf) return;
-      raf = true;
-      requestAnimationFrame(() => {
-        raf = false;
-        if (!robotRef.current) return;
-        const rect = robotRef.current.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-        const dx = Math.max(-1, Math.min(1, (e.clientX - cx) / 260));
-        const dy = Math.max(-1, Math.min(1, (e.clientY - cy) / 260));
-        look(dx * 7, dy * 6);
-        if (!turned) tilt(dx * 12, -dy * 9);
-      });
-    };
-    document.addEventListener('mousemove', onMove);
-    return () => document.removeEventListener('mousemove', onMove);
-  }, [done, turned]);
+  const { score: passScore, label: panelLabel } = computePasswordStrength(password);
 
   const launchConfetti = () => {
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
     const host = sceneRef.current;
     const originEl = btnRef.current;
     if (!host || !originEl) return;
@@ -144,28 +107,25 @@ export function LoginScreen({ initialMode = 'signin' }: { initialMode?: 'signin'
     const ox = origin.left - hostRect.left + origin.width / 2;
     const oy = origin.top - hostRect.top;
 
-    for (let i = 0; i < 65; i++) {
+    for (let i = 0; i < 36; i++) {
       const bit = document.createElement('span');
       bit.className = 'confetti';
       bit.style.background = pick(colors);
-      if (Math.random() > 0.5) bit.style.borderRadius = '50%';
+      if (i % 2 === 0) bit.style.borderRadius = '50%';
       host.appendChild(bit);
 
       const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.6;
-      const speed = 240 + Math.random() * 360;
-      const tx = Math.cos(angle) * speed;
-      const ty = Math.sin(angle) * speed;
-
+      const speed = 220 + Math.random() * 320;
       bit
         .animate(
           [
             { transform: `translate(${ox}px, ${oy}px) rotate(0deg) scale(1)`, opacity: 1 },
             {
-              transform: `translate(${ox + tx}px, ${oy + ty + 320}px) rotate(${540 * (Math.random() > 0.5 ? 1 : -1)}deg) scale(.6)`,
+              transform: `translate(${ox + Math.cos(angle) * speed}px, ${oy + Math.sin(angle) * speed + 300}px) rotate(${480 * (i % 2 ? 1 : -1)}deg) scale(.6)`,
               opacity: 0
             }
           ],
-          { duration: 1050 + Math.random() * 650, easing: 'cubic-bezier(.15,.6,.35,1)' }
+          { duration: 950 + Math.random() * 500, easing: 'cubic-bezier(.15,.6,.35,1)' }
         )
         .onfinish = () => bit.remove();
     }
@@ -175,7 +135,7 @@ export function LoginScreen({ initialMode = 'signin' }: { initialMode?: 'signin'
     setTimeout(() => {
       say(msg);
       setMood('watching');
-    }, 220);
+    }, 200);
     setShake(false);
     requestAnimationFrame(() => setShake(true));
     setTimeout(() => setShake(false), 450);
@@ -201,9 +161,7 @@ export function LoginScreen({ initialMode = 'signin' }: { initialMode?: 'signin'
         ? signUp(name.trim(), email.trim(), password, role)
         : signIn(email.trim(), password, role);
 
-    if (!res.ok && res.error) {
-      return triggerError(res.error, passRef);
-    }
+    if (!res.ok && res.error) return triggerError(res.error, passRef);
 
     setDone(true);
     setTurned(false);
@@ -214,17 +172,17 @@ export function LoginScreen({ initialMode = 'signin' }: { initialMode?: 'signin'
       say(
         mode === 'signup'
           ? `Badge minted! Welcome to CaseTrace, ${name.trim()}.`
-          : `Access granted. Welcome back to CaseTrace!`
+          : 'Access granted. Welcome back to CaseTrace!'
       );
-      look(0, 0);
-      tilt(0, 0);
+      setEyeTarget({ x: 0, y: 0 });
+      setHeadTilt({ ry: 0, rx: 0 });
       setSpinning(true);
       launchConfetti();
       setTimeout(() => {
         setSpinning(false);
         router.push('/');
-      }, 900);
-    }, 280);
+      }, 850);
+    }, 250);
   };
 
   const handleDemo = (preset: 'student' | 'officer') => {
@@ -238,73 +196,37 @@ export function LoginScreen({ initialMode = 'signin' }: { initialMode?: 'signin'
     setTimeout(() => {
       demoSignIn(preset);
       router.push('/');
-    }, 850);
+    }, 800);
   };
 
   return (
     <div className="scene" ref={sceneRef}>
       <div className="mb-6 flex items-center gap-2 rounded-full border-2 border-volty-ink bg-volty-shell px-4 py-1.5 text-xs font-bold shadow-ink-sm">
-        <span className="h-2.5 w-2.5 rounded-full bg-volty-accent" />
+        <span className="h-2.5 w-2.5 rounded-full bg-volty-accent" aria-hidden="true" />
         <span>CaseTrace</span>
         <span className="text-volty-muted font-medium">· Campus Lost &amp; Found AI</span>
       </div>
 
       <main className="stage">
-        <div
-          ref={robotRef}
-          className={`robot ${turned ? 'is-turned' : ''} ${hyped ? 'is-hyped' : ''} ${pressed ? 'is-pressed' : ''} ${spinning ? 'is-spinning' : ''}`}
-          data-mood={mood}
-        >
-          <div key={bubbleKey} className="bubble pop" role="status" aria-live="polite">
-            <span>{bubbleText}</span>
-          </div>
-
-          <div className="antenna" aria-hidden="true">
-            <span className="antenna-rod" />
-            <span className="antenna-tip" />
-          </div>
-
-          <div className="head3d" ref={head3dRef} aria-hidden="true">
-            <div className="head">
-              <span className="ear ear--l" />
-              <span className="ear ear--r" />
-
-              <div className="face face--front">
-                <div className="visor">
-                  <div className={`eyes ${blink ? 'blink' : ''}`} ref={eyesRef}>
-                    <span className="eye eye--l" />
-                    <span className="eye eye--r" />
-                  </div>
-                  <span className="cheek cheek--l" />
-                  <span className="cheek cheek--r" />
-                  <span className="mouth" />
-                </div>
-              </div>
-
-              <div className="face face--back">
-                <div className="panel">
-                  <span className="panel-lights">
-                    <i />
-                    <i />
-                    <i />
-                  </span>
-                  <div className="meter" data-lvl={passScore}>
-                    {[0, 1, 2, 3].map((i) => (
-                      <i key={i} className={i < passScore ? 'on' : ''} />
-                    ))}
-                  </div>
-                  <p className="panel-label">{panelLabel}</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <VoltyRobot
+          mood={mood}
+          turned={turned}
+          hyped={hyped}
+          pressed={pressed}
+          spinning={spinning}
+          done={done}
+          bubbleText={bubbleText}
+          bubbleKey={bubbleKey}
+          passScore={passScore}
+          panelLabel={panelLabel}
+          eyeTarget={eyeTarget}
+          headTilt={headTilt}
+        />
 
         <form className={`robot-card ${shake ? 'shake' : ''}`} onSubmit={handleSubmit} noValidate>
           <span className="hand hand--l" aria-hidden="true" />
           <span className="hand hand--r" aria-hidden="true" />
 
-          {/* Mode Toggle: Sign In vs Create Account */}
           <div className="mb-4 grid grid-cols-2 gap-1.5 rounded-xl border-2 border-volty-ink bg-volty-paper p-1" role="tablist" aria-label="Authentication Mode">
             <button
               type="button"
@@ -409,8 +331,8 @@ export function LoginScreen({ initialMode = 'signin' }: { initialMode?: 'signin'
               onFocus={() => {
                 setMood('shy');
                 setTurned(true);
-                look(0, 0);
-                tilt(0, 0);
+                setEyeTarget({ x: 0, y: 0 });
+                setHeadTilt({ ry: 0, rx: 0 });
                 say('A secret? Say no more. *turns around*');
               }}
               onBlur={(e) => {
@@ -468,10 +390,10 @@ export function LoginScreen({ initialMode = 'signin' }: { initialMode?: 'signin'
             </label>
           )}
 
-          {/* Compact Role Toggle */}
-          <div className="mb-3 grid grid-cols-2 gap-2">
+          <div className="mb-3 grid grid-cols-2 gap-2" role="group" aria-label="Campus Role">
             <button
               type="button"
+              aria-pressed={role === 'student'}
               onClick={() => setRole('student')}
               className={`rounded-lg border-2 py-1.5 text-xs font-bold transition ${
                 role === 'student'
@@ -483,6 +405,7 @@ export function LoginScreen({ initialMode = 'signin' }: { initialMode?: 'signin'
             </button>
             <button
               type="button"
+              aria-pressed={role === 'officer'}
               onClick={() => setRole('officer')}
               className={`rounded-lg border-2 py-1.5 text-xs font-bold transition ${
                 role === 'officer'
@@ -564,7 +487,6 @@ export function LoginScreen({ initialMode = 'signin' }: { initialMode?: 'signin'
           <span className="foot foot--r" aria-hidden="true" />
         </form>
 
-        {/* 1-Click Instant Demo & Google Sign-In Pills */}
         <div className="mt-10 flex flex-wrap items-center justify-center gap-2.5">
           {firebaseEnabled && (
             <button

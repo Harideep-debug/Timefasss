@@ -39,11 +39,12 @@ interface CampusStoreContextValue {
 const CampusStoreContext = createContext<CampusStoreContextValue | null>(null);
 
 function buildSanitizedInitial() {
-  const items = createInitialItems().map((item) => {
+  const rawItems = createInitialItems();
+  const { matches, logs } = createInitialMatchesAndLogs(rawItems);
+  const items = rawItems.map((item) => {
     const { hiddenAnswers: _secret, ...safeClues } = item.clues;
     return { ...item, clues: safeClues };
   });
-  const { matches, logs } = createInitialMatchesAndLogs(createInitialItems());
   return { items, matches, logs };
 }
 

@@ -73,7 +73,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (saved) {
         const parsed = JSON.parse(saved) as UserSession;
         setUser(parsed);
-        syncServerSession(parsed);
+        // Only sync cookie if server doesn't already hold a valid signed session
+        fetch('/api/auth/session')
+          .then((r) => r.json())
+          .then((data) => {
+            if (!data.ok) syncServerSession(parsed);
+          })
+          .catch(() => {});
       }
     } catch {
       // ignore storage errors

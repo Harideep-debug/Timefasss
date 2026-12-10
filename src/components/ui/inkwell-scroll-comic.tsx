@@ -274,9 +274,16 @@ export function InkwellScrollComic({
     if (document.fonts) document.fonts.ready.then(layout)
 
     let target = 0, p = 0, t0 = performance.now(), last = t0, raf = 0
+    const startRaf = () => {
+      if (!raf) {
+        last = performance.now()
+        raf = requestAnimationFrame(frame)
+      }
+    }
     const onScroll = () => {
       const max = scroller.scrollHeight - scroller.clientHeight
       target = max > 0 ? scroller.scrollTop / max : 0
+      startRaf()
     }
     scroller.addEventListener("scroll", onScroll, { passive: true })
 
@@ -389,7 +396,13 @@ export function InkwellScrollComic({
         if (chRef.current.dataset.ch !== ch) { chRef.current.dataset.ch = ch; chRef.current.textContent = "Ch. " + ch + " / III" }
       }
       if (hintRef.current) hintRef.current.style.opacity = String(0.6 * iscSpan(intro, 0.8, 1) * (1 - iscSpan(p, 0.01, 0.05)))
-      raf = requestAnimationFrame(frame)
+      const settled = intro >= 1 && (still || Math.abs(target - p) < 0.0005)
+      if (!settled) {
+        raf = requestAnimationFrame(frame)
+      } else {
+        p = target
+        raf = 0
+      }
     }
     raf = requestAnimationFrame(frame)
 
