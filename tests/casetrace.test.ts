@@ -327,3 +327,28 @@ test('Semantic similarity helper falls back cleanly when GEMINI_API_KEY is unset
   if (prev) process.env.GEMINI_API_KEY = prev;
   assert.ok(res.score > 20);
 });
+
+test('MatchDetectiveAgent handles malformed timestamps without returning NaN', () => {
+  const lost: CaseItem = {
+    id: 'CASE-BAD-TIME',
+    type: 'lost',
+    title: 'Silver Keychain',
+    category: 'Keys',
+    description: 'Silver key ring',
+    zone: 'Central Library',
+    timestamp: 'not-a-valid-date',
+    imageUrl: '',
+    reporterName: 'Aarav',
+    reporterEmail: 'a@u.edu',
+    clues: extractCluesHeuristic({
+      title: 'Silver Keychain',
+      description: 'Silver key ring',
+      category: 'Keys'
+    }),
+    status: 'open'
+  };
+  const found: CaseItem = { ...lost, id: 'CLUE-BAD-TIME', type: 'found' };
+  const result = scorePair(lost, found);
+  assert.ok(Number.isFinite(result.overallConfidence));
+  assert.equal(result.timeDeltaLabel, 'Timeline unverified');
+});

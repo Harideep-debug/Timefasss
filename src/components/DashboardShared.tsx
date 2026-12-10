@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import dynamic from 'next/dynamic';
 import { ArrowRight, LogOut, Menu, X } from 'lucide-react';
 import { CaseItem, UserSession } from '@/lib/types';
 import { PrivacyBlurImage } from './MotionWidgets';
@@ -8,7 +9,8 @@ import LiquidGlassExpandableSidebar, {
   type GlassNavGroup,
   type GlassNavItem
 } from './ui/liquid-glass-expandable-sidebar';
-import LazyFloatPool from './ui/lazy-float-pool';
+
+const LazyFloatPool = dynamic(() => import('./ui/lazy-float-pool'), { ssr: false });
 
 export interface SidebarNavItem {
   id: string;
@@ -156,9 +158,10 @@ export function DashboardSidebarShell({
 
   return (
     <div className="relative isolate flex min-h-screen text-volty-ink">
-      {/* Live WebGL LazyFloatPool Dashboard Background */}
+      {/* Live WebGL LazyFloatPool Dashboard Background (256px grid + contrast scrim) */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
-        <LazyFloatPool height="100vh" resolution={512} interactive={false} />
+        <LazyFloatPool height="100vh" resolution={256} interactive={false} />
+        <div className="absolute inset-0 bg-volty-paper/30" />
       </div>
 
       <a
