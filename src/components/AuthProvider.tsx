@@ -8,15 +8,23 @@ interface AuthContextValue {
   user: UserSession | null;
   ready: boolean;
   firebaseEnabled: boolean;
-  signIn: (email: string, password: string, role?: UserRole) => { ok: boolean; error?: string };
-  signUp: (name: string, email: string, password: string, role: UserRole) => { ok: boolean; error?: string };
+  signIn: (
+    email: string,
+    password: string,
+    role?: UserRole
+  ) => Promise<{ ok: boolean; error?: string }>;
+  signUp: (
+    name: string,
+    email: string,
+    password: string,
+    role: UserRole
+  ) => Promise<{ ok: boolean; error?: string }>;
   googleSignIn: (role: UserRole) => Promise<{ ok: boolean; error?: string }>;
   demoSignIn: (preset: 'student' | 'officer') => void;
   signOut: () => void;
 }
 
 const SESSION_KEY = 'casetrace_session_v1';
-const USERS_KEY = 'casetrace_users_v2';
 
 const DEMO_ACCOUNTS: Record<'student' | 'officer', UserSession> = {
   student: {
@@ -38,22 +46,6 @@ const DEMO_ACCOUNTS: Record<'student' | 'officer', UserSession> = {
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
-
-function makeInitials(name: string): string {
-  const parts = name.trim().split(/\s+/);
-  if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-  return name.slice(0, 2).toUpperCase() || 'CT';
-}
-
-function hashCredential(email: string, password: string): string {
-  const input = `${email.toLowerCase()}::${password}::casetrace_salt_2026`;
-  let h1 = 0x811c9dc5;
-  for (let i = 0; i < input.length; i++) {
-    h1 ^= input.charCodeAt(i);
-    h1 = Math.imul(h1, 0x01000193);
-  }
-  return `h_${(h1 >>> 0).toString(16)}`;
-}
 
 function syncServerSession(session: UserSession | null) {
   fetch('/api/auth/session', {
@@ -120,7 +112,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const signIn = (email: string, password: string, role: UserRole = 'student') => {
+  const signIn = async (email: string, password: string, role: UserRole = 'student') => {
     const cleanEmail = email.trim().toLowerCase();
     if (!cleanEmail || !password.trim()) {
       return { ok: false, error: 'Please enter both campus email and password.' };
@@ -136,64 +128,54 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     try {
-      const raw = localStorage.getItem(USERS_KEY);
-      const users: Array<UserSession & { passHash: string }> = raw ? JSON.parse(raw) : [];
-      const found = users.find((u) => u.email.toLowerCase() === cleanEmail);
-      const candidateHash = hashCredential(cleanEmail, password);
-      if (found) {
-        if (found.passHash !== candidateHash) {
-          return { ok: false, error: 'Incorrect password for this campus account.' };
-        }
-        const { passHash: _p, ...session } = found;
-        persistSession(session);
-        return { ok: true };
+      const res = await fetch('/api/auth/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'signin', email: cleanEmail, password, role })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.user) {
+        return { ok: false, error: data.error || 'Sign-in failed.' };
       }
+      setUser(data.user);
+      try {
+        localStorage.setItem(SESSION_KEY, JSON.stringify(data.user));
+      } catch {
+        // ignore
+      }
+      return { ok: true };
     } catch {
-      // ignore
+      return { ok: false, error: 'Network error during sign-in.' };
     }
-
-    const inferredName = cleanEmail.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-    const session: UserSession = {
-      id: `usr-${Date.now()}`,
-      name: inferredName || 'Campus Member',
-      email: cleanEmail,
-      role,
-      badgeId: role === 'officer' ? 'DESK-09' : 'CASE-USER',
-      avatarInitials: makeInitials(inferredName || 'CM')
-    };
-    persistSession(session);
-    return { ok: true };
   };
 
-  const signUp = (name: string, email: string, password: string, role: UserRole) => {
+  const signUp = async (name: string, email: string, password: string, role: UserRole) => {
     const cleanName = name.trim();
     const cleanEmail = email.trim().toLowerCase();
     if (!cleanName || !cleanEmail || password.trim().length < 4) {
       return { ok: false, error: 'Enter full name, valid email, and password (4+ chars).' };
     }
 
-    const session: UserSession = {
-      id: `usr-${Date.now()}`,
-      name: cleanName,
-      email: cleanEmail,
-      role,
-      badgeId: role === 'officer' ? `DESK-${Math.floor(10 + Math.random() * 89)}` : `STU-${Math.floor(100 + Math.random() * 899)}`,
-      avatarInitials: makeInitials(cleanName)
-    };
-
     try {
-      const raw = localStorage.getItem(USERS_KEY);
-      const users: Array<UserSession & { passHash: string }> = raw ? JSON.parse(raw) : [];
-      const passHash = hashCredential(cleanEmail, password);
-      const filtered = users.filter((u) => u.email.toLowerCase() !== cleanEmail);
-      filtered.push({ ...session, passHash });
-      localStorage.setItem(USERS_KEY, JSON.stringify(filtered));
+      const res = await fetch('/api/auth/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'signup', name: cleanName, email: cleanEmail, password, role })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.user) {
+        return { ok: false, error: data.error || 'Could not create account.' };
+      }
+      setUser(data.user);
+      try {
+        localStorage.setItem(SESSION_KEY, JSON.stringify(data.user));
+      } catch {
+        // ignore
+      }
+      return { ok: true };
     } catch {
-      // ignore
+      return { ok: false, error: 'Network error during account creation.' };
     }
-
-    persistSession(session);
-    return { ok: true };
   };
 
   const googleSignIn = async (role: UserRole) => {

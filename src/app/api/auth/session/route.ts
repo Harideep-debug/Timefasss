@@ -4,6 +4,7 @@ import {
   signSessionToken,
   verifySessionToken
 } from '@/lib/session';
+import { authenticateServerUser, registerServerUser } from '@/lib/userStore';
 import { UserRole, UserSession } from '@/lib/types';
 
 export async function GET(req: NextRequest) {
@@ -25,6 +26,51 @@ export async function POST(req: NextRequest) {
         sameSite: 'lax',
         path: '/',
         maxAge: 0
+      });
+      return res;
+    }
+
+    if (body.action === 'signup') {
+      const name = String(body.name || '').trim().slice(0, 80);
+      const email = String(body.email || '').trim().slice(0, 120);
+      const password = String(body.password || '');
+      const role: UserRole = body.role === 'officer' ? 'officer' : 'student';
+      if (!name || !email || password.length < 4) {
+        return NextResponse.json(
+          { error: 'Enter full name, valid email, and password (4+ chars).' },
+          { status: 400 }
+        );
+      }
+      const created = registerServerUser(name, email, password, role);
+      const token = signSessionToken(created);
+      const res = NextResponse.json({ ok: true, user: created });
+      res.cookies.set(SESSION_COOKIE_NAME, token, {
+        httpOnly: true,
+        sameSite: 'lax',
+        path: '/',
+        maxAge: 86400
+      });
+      return res;
+    }
+
+    if (body.action === 'signin') {
+      const email = String(body.email || '').trim().slice(0, 120);
+      const password = String(body.password || '');
+      const role: UserRole = body.role === 'officer' ? 'officer' : 'student';
+      if (!email || !password) {
+        return NextResponse.json({ error: 'Campus email and password are required.' }, { status: 400 });
+      }
+      const authRes = authenticateServerUser(email, password, role);
+      if (!authRes.ok) {
+        return NextResponse.json({ error: authRes.error }, { status: 401 });
+      }
+      const token = signSessionToken(authRes.user);
+      const res = NextResponse.json({ ok: true, user: authRes.user });
+      res.cookies.set(SESSION_COOKIE_NAME, token, {
+        httpOnly: true,
+        sameSite: 'lax',
+        path: '/',
+        maxAge: 86400
       });
       return res;
     }

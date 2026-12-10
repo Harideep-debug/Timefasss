@@ -25,6 +25,7 @@ import {
 } from '../src/lib/agents/matchAgent';
 import { runInterrogatorAgent } from '../src/lib/agents/interrogatorAgent';
 import { runHandoffCoordinatorAgent } from '../src/lib/agents/handoffAgent';
+import { registerServerUser, authenticateServerUser } from '../src/lib/userStore';
 import {
   resetServerStore,
   getSanitizedState,
@@ -351,4 +352,16 @@ test('MatchDetectiveAgent handles malformed timestamps without returning NaN', (
   const result = scorePair(lost, found);
   assert.ok(Number.isFinite(result.overallConfidence));
   assert.equal(result.timeDeltaLabel, 'Timeline unverified');
+});
+
+test('Server userStore hashes passwords with scrypt and rejects invalid credentials', () => {
+  const created = registerServerUser('Maya Lin', 'maya@university.edu', 'campus2026!', 'student');
+  assert.equal(created.email, 'maya@university.edu');
+
+  const bad = authenticateServerUser('maya@university.edu', 'wrongpass');
+  assert.equal(bad.ok, false);
+
+  const good = authenticateServerUser('maya@university.edu', 'campus2026!');
+  assert.equal(good.ok, true);
+  if (good.ok) assert.equal(good.user.name, 'Maya Lin');
 });
