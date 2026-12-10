@@ -124,7 +124,7 @@ export function DashboardSidebarShell({
   };
 
   const renderGlassSidebar = () => (
-    <div style={VOLTY_GLASS_HOST_VARS}>
+    <div style={VOLTY_GLASS_HOST_VARS} className="h-full">
       <LiquidGlassExpandableSidebar
         groups={groups}
         activeId={activeNavId}
@@ -142,11 +142,11 @@ export function DashboardSidebarShell({
         selectionLight={1.0}
         glass={{
           tint: '#fffdf8',
-          blur: 6,
-          opacity: 0.78,
-          saturation: 1.25,
-          edge: 0.9,
-          distortion: 14
+          blur: 16,
+          opacity: 0.24,
+          saturation: 1.45,
+          edge: 0.95,
+          distortion: 18
         }}
         onNavigate={handleNavigate}
       />

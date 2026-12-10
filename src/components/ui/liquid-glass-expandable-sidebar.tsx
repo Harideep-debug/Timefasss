@@ -92,11 +92,12 @@ const navigationStyles = `
 
 .gn-sidebar {
   --gn-muted: color-mix(in srgb, var(--gn-ink) 74%, var(--gn-card));
-  --gn-sidebar-limit: max(212px, calc(100svh - var(--gn-sidebar-inset, 32px)));
+  --gn-sidebar-limit: max(212px, calc(100svh - var(--gn-sidebar-inset, 24px)));
   position: relative;
   inline-size: 264px;
   max-inline-size: 100%;
-  min-block-size: min(540px, var(--gn-sidebar-limit));
+  block-size: var(--gn-sidebar-limit);
+  min-block-size: min(480px, var(--gn-sidebar-limit));
   max-block-size: var(--gn-sidebar-limit);
   padding: 12px;
   border-radius: 24px;
@@ -104,8 +105,8 @@ const navigationStyles = `
   flex-direction: column;
 }
 .gn-sidebar-surface {
-  --gn-scrim: 78%;
-  --gn-face-light: 6%;
+  --gn-scrim: 22%;
+  --gn-face-light: 14%;
   position: absolute;
   inset: 0;
   border-radius: inherit;
