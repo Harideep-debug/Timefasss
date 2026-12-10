@@ -12,9 +12,11 @@ import {
   CheckCircle2,
   Sparkles,
   KeyRound,
-  FileText
+  FileText,
+  BellRing,
+  BellOff
 } from 'lucide-react';
-import { PipelineStage } from '@/lib/types';
+import { CampusZone, ItemCategory, PipelineStage } from '@/lib/types';
 import { useAuth } from './AuthProvider';
 import { useCampusStore } from './CampusStoreProvider';
 import {
@@ -42,6 +44,24 @@ const STUDENT_PROMPT_WORDS = [
   'Central Library'
 ];
 
+const BOLO_CATEGORIES: ItemCategory[] = [
+  'Audio',
+  'Electronics',
+  'ID & Cards',
+  'Accessories',
+  'Books & Notes',
+  'Keys'
+];
+
+const BOLO_ZONES: CampusZone[] = [
+  'Central Library',
+  'Innovation Lab',
+  'Student Union',
+  'Main Cafeteria',
+  'Sports Complex',
+  'Block-C Auditorium'
+];
+
 /**
  * Student Portal dashboard with a persistent left sidebar, animated hero strip,
  * AI match explorer, 2-step ownership verification, and Pickup PIN locker.
@@ -63,6 +83,16 @@ export function StudentDashboard() {
   const [selectedMatchId, setSelectedMatchId] = useState<string | null>(matches[0]?.id || null);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalType, setModalType] = useState<'lost' | 'found'>('lost');
+  const [boloCategory, setBoloCategory] = useState<ItemCategory>('Audio');
+  const [boloZone, setBoloZone] = useState<CampusZone>('Central Library');
+  const [boloActive, setBoloActive] = useState(false);
+
+  const boloHits = useMemo(() => {
+    if (!boloActive) return [];
+    return items.filter(
+      (i) => i.type === 'found' && (i.category === boloCategory || i.zone === boloZone)
+    );
+  }, [items, boloActive, boloCategory, boloZone]);
 
   const itemsMap = useMemo(() => new Map(items.map((i) => [i.id, i])), [items]);
   const selectedMatch = useMemo(
@@ -202,6 +232,85 @@ export function StudentDashboard() {
         </section>
 
         <AgentPipelineStrip activeStage={pipelineStage} />
+
+        {/* Smart BOLO ("Be On the Lookout") Watch Strip */}
+        <section
+          aria-label="Smart BOLO Watch Alerts"
+          className="volty-card flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3"
+        >
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="inline-flex items-center gap-1.5 rounded-lg border-2 border-volty-ink bg-volty-yellow px-2.5 py-1 text-[11px] font-extrabold">
+              <BellRing className="h-3.5 w-3.5" aria-hidden="true" />
+              Smart BOLO Alert
+            </span>
+            <select
+              aria-label="BOLO Category"
+              value={boloCategory}
+              onChange={(e) => setBoloCategory(e.target.value as ItemCategory)}
+              className="rounded-lg border-2 border-volty-ink/30 bg-volty-paper px-2.5 py-1 text-xs font-bold outline-none focus:border-volty-ink"
+            >
+              {BOLO_CATEGORIES.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label="BOLO Campus Zone"
+              value={boloZone}
+              onChange={(e) => setBoloZone(e.target.value as CampusZone)}
+              className="rounded-lg border-2 border-volty-ink/30 bg-volty-paper px-2.5 py-1 text-xs font-bold outline-none focus:border-volty-ink"
+            >
+              {BOLO_ZONES.map((z) => (
+                <option key={z} value={z}>
+                  {z}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            {boloActive && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery(boloZone);
+                  setView('matches');
+                }}
+                className="rounded-lg border-2 border-volty-ink bg-volty-teal/40 px-2.5 py-1 text-xs font-extrabold text-volty-ink hover:bg-volty-teal"
+              >
+                {boloHits.length} Found Clue{boloHits.length === 1 ? '' : 's'} Watching
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                const next = !boloActive;
+                setBoloActive(next);
+                showToast(
+                  next
+                    ? `BOLO Watch active for ${boloCategory} near ${boloZone}`
+                    : 'BOLO Watch paused'
+                );
+              }}
+              className={`volty-btn flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-extrabold ${
+                boloActive ? 'bg-volty-teal text-volty-ink' : 'bg-volty-shell text-volty-ink'
+              }`}
+            >
+              {boloActive ? (
+                <>
+                  <BellOff className="h-3.5 w-3.5" aria-hidden="true" />
+                  Pause Watch
+                </>
+              ) : (
+                <>
+                  <BellRing className="h-3.5 w-3.5" aria-hidden="true" />
+                  Enable Watch
+                </>
+              )}
+            </button>
+          </div>
+        </section>
 
         {view === 'matches' && (
           <div className="grid gap-6 xl:grid-cols-12">

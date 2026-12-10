@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Upload, Sparkles, Scan } from 'lucide-react';
+import { X, Upload, Sparkles, Scan, Camera, ShieldAlert } from 'lucide-react';
 import { CampusZone, ItemCategory } from '@/lib/types';
 import { JUDGE_PRESETS } from '@/lib/seedData';
 import { ITEM_ILLUSTRATIONS } from '@/lib/illustrations';
@@ -233,11 +233,35 @@ export function SubmitItemModal({
                     <img src={imageUrl} alt="Preview" className="h-full w-full object-cover" />
                     <EvidenceScanBeam active={scanning} />
                   </div>
-                  <label className="volty-btn mt-2.5 flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-volty-shell px-3 py-1.5 text-xs font-bold text-volty-ink">
-                    <Upload className="h-3.5 w-3.5 text-volty-accent" />
-                    Upload Photo
-                    <input type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
-                  </label>
+                  <div className="mt-2.5 grid grid-cols-2 gap-2">
+                    <label className="volty-btn flex cursor-pointer items-center justify-center gap-1 rounded-xl bg-volty-shell px-2.5 py-1.5 text-[11px] font-bold text-volty-ink">
+                      <Upload className="h-3.5 w-3.5 text-volty-accent" aria-hidden="true" />
+                      Upload
+                      <input type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
+                    </label>
+                    <label className="volty-btn flex cursor-pointer items-center justify-center gap-1 rounded-xl bg-volty-yellow px-2.5 py-1.5 text-[11px] font-bold text-volty-ink">
+                      <Camera className="h-3.5 w-3.5 text-volty-ink" aria-hidden="true" />
+                      Camera
+                      <input
+                        type="file"
+                        accept="image/*"
+                        capture="environment"
+                        onChange={handleFileChange}
+                        className="hidden"
+                      />
+                    </label>
+                  </div>
+                  {type === 'found' && (
+                    <div className="mt-2 flex items-center gap-1.5 rounded-lg border border-volty-ink/30 bg-volty-paper px-2 py-1 text-[10px] font-bold text-volty-muted">
+                      <ShieldAlert className="h-3 w-3 shrink-0 text-volty-accent" aria-hidden="true" />
+                      <span>
+                        {category === 'ID & Cards' ||
+                        /id|card|wallet|phone|license/i.test(`${title} ${description}`)
+                          ? 'Auto-Blur Shield: ON (sensitive item)'
+                          : 'Privacy Shield protects found photos'}
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 <div className="space-y-3 sm:col-span-7">

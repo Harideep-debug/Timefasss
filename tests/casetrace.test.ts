@@ -140,11 +140,13 @@ test('InterrogatorAgent rejects wrong clues and passes valid 2-step ownership an
   assert.ok(step2.score >= 90);
 });
 
-test('HandoffCoordinatorAgent generates 6-digit PIN and Google Maps recovery link', () => {
+test('HandoffCoordinatorAgent generates 6-digit PIN, QR payload, Google Maps & Calendar links', () => {
   const pass = runHandoffCoordinatorAgent('MATCH-801', 'Central Library', 'Aarav Mehta');
   assert.match(pass.pin, /^\d{6}$/);
   assert.ok(pass.deskLocation.includes('Central Library'));
   assert.ok(pass.mapsUrl.startsWith('https://www.google.com/maps/search/'));
+  assert.ok(pass.calendarUrl?.startsWith('https://calendar.google.com/calendar/render'));
+  assert.ok(pass.qrPayload?.startsWith('CASETRACE|'));
 });
 
 test('HMAC session signing rejects tampered tokens and verifies valid tokens', () => {

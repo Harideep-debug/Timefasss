@@ -40,13 +40,29 @@ export function runHandoffCoordinatorAgent(
   };
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(entry.query)}`;
 
+  const now = new Date();
+  const startSlot = new Date(now.getTime() + 30 * 60 * 1000);
+  const endSlot = new Date(startSlot.getTime() + 15 * 60 * 1000);
+  const fmtGCal = (d: Date) =>
+    d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+
+  const calendarUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(
+    `CaseTrace Item Pickup (${passCode})`
+  )}&details=${encodeURIComponent(
+    `Present 6-Digit Pickup PIN: ${pin}\nPass Code: ${passCode}\nVerified by: ${verifiedBy}`
+  )}&location=${encodeURIComponent(entry.desk)}&dates=${fmtGCal(startSlot)}/${fmtGCal(endSlot)}`;
+
+  const qrPayload = `CASETRACE|${passCode}|${pin}|${foundZone}`;
+
   return {
     passCode,
     pin,
     deskLocation: entry.desk,
     mapsUrl,
+    calendarUrl,
+    qrPayload,
     pickupWindow: 'Today 09:00 AM – 08:00 PM (48h Hold)',
-    issuedAt: new Date().toISOString(),
+    issuedAt: now.toISOString(),
     verifiedBy
   };
 }

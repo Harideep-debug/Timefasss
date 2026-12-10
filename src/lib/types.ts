@@ -78,6 +78,8 @@ export interface HandoffPass {
   pin: string; // 6-digit handoff PIN
   deskLocation: string;
   mapsUrl: string;
+  calendarUrl?: string;
+  qrPayload?: string;
   pickupWindow: string;
   issuedAt: string;
   verifiedBy: string;

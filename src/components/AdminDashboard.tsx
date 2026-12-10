@@ -11,7 +11,9 @@ import {
   RotateCcw,
   Terminal,
   PackageCheck,
-  Layers
+  Layers,
+  QrCode,
+  BarChart3
 } from 'lucide-react';
 import { useAuth } from './AuthProvider';
 import { useCampusStore } from './CampusStoreProvider';
@@ -46,6 +48,7 @@ export function AdminDashboard() {
     matches,
     logs,
     toast,
+    showToast,
     dismissToast,
     submitItem,
     runMatchScan,
@@ -56,6 +59,7 @@ export function AdminDashboard() {
 
   const [tab, setTab] = useState<'queue' | 'inventory' | 'logs'>('queue');
   const [searchQuery, setSearchQuery] = useState('');
+  const [pinInput, setPinInput] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
 
   const itemsMap = useMemo(() => new Map(items.map((i) => [i.id, i])), [items]);
@@ -69,6 +73,47 @@ export function AdminDashboard() {
     () => matches.filter((m) => Boolean(m.handedOverAt)).length,
     [matches]
   );
+
+  const recoveryRate = useMemo(
+    () => (matches.length ? Math.round((handedOverCount / matches.length) * 100) : 0),
+    [matches.length, handedOverCount]
+  );
+
+  const avgConfidence = useMemo(
+    () =>
+      matches.length
+        ? Math.round(matches.reduce((sum, m) => sum + m.overallConfidence, 0) / matches.length)
+        : 0,
+    [matches]
+  );
+
+  const hotspotZones = useMemo(() => {
+    const counts = new Map<string, number>();
+    items.forEach((item) => {
+      counts.set(item.zone, (counts.get(item.zone) || 0) + 1);
+    });
+    return Array.from(counts.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 3);
+  }, [items]);
+
+  const handleQuickPinVerify = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const raw = pinInput.trim();
+    if (!raw) return;
+    const pinToken = raw.startsWith('CASETRACE|') ? raw.split('|')[2] || '' : raw;
+    const target = matches.find((m) => m.handoffPass?.pin === pinToken);
+    if (!target) {
+      showToast(`No verified pass found for PIN "${pinToken}".`);
+      return;
+    }
+    if (target.handedOverAt) {
+      showToast(`${target.id} was already handed over.`);
+      return;
+    }
+    await adminConfirmHandover(target.id);
+    setPinInput('');
+  };
 
   const query = searchQuery.trim().toLowerCase();
   const filteredMatches = useMemo(
@@ -172,6 +217,72 @@ export function AdminDashboard() {
           <MetricCard label="Found Desk Inventory" value={foundItems.length} />
           <MetricCard label="Awaiting Verification" value={pendingCount} valueClass="text-volty-accentDeep" />
           <MetricCard label="Completed Handovers" value={handedOverCount} />
+        </section>
+
+        {/* Quick Desk QR/PIN Verifier & Campus Hotspot Analytics */}
+        <section aria-label="Desk Scanner and Campus Analytics" className="grid gap-4 lg:grid-cols-12">
+          <form
+            onSubmit={handleQuickPinVerify}
+            className="volty-card flex flex-col justify-between gap-3 rounded-2xl p-4 lg:col-span-6"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider">
+                <QrCode className="h-4 w-4 text-volty-accent" aria-hidden="true" />
+                Quick Desk PIN / QR Verifier
+              </div>
+              <span className="rounded-md border border-volty-ink bg-volty-paper px-2 py-0.5 font-mono text-[10px] font-bold">
+                1-Tap Sign-Off
+              </span>
+            </div>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={pinInput}
+                onChange={(e) => setPinInput(e.target.value)}
+                placeholder="Enter 6-digit PIN or paste CASETRACE|... QR"
+                aria-label="Enter 6-digit Pickup PIN or QR payload"
+                className="flex-1 rounded-xl border-2 border-volty-ink/30 bg-volty-paper px-3 py-2 font-mono text-xs font-bold outline-none focus:border-volty-ink"
+              />
+              <button
+                type="submit"
+                disabled={!pinInput.trim()}
+                className="volty-btn rounded-xl bg-volty-teal px-4 py-2 text-xs font-extrabold text-volty-ink disabled:opacity-50"
+              >
+                Verify &amp; Release
+              </button>
+            </div>
+          </form>
+
+          <div className="volty-card rounded-2xl p-4 lg:col-span-6">
+            <div className="mb-2.5 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider">
+                <BarChart3 className="h-4 w-4 text-volty-accent" aria-hidden="true" />
+                Campus Hotspot &amp; Recovery Analytics
+              </div>
+              <span className="font-mono text-[11px] font-extrabold text-volty-accentDeep">
+                {recoveryRate}% Recovered · {avgConfidence}% Avg Match
+              </span>
+            </div>
+            <div className="space-y-1.5">
+              {hotspotZones.map(([zone, count]) => {
+                const pct = Math.min(100, Math.round((count / Math.max(1, items.length)) * 100));
+                return (
+                  <div key={zone} className="flex items-center gap-2.5 text-xs font-bold">
+                    <span className="w-36 truncate">{zone}</span>
+                    <div className="h-2.5 flex-1 overflow-hidden rounded-full border border-volty-ink bg-volty-paper">
+                      <div
+                        className="h-full bg-volty-yellow"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                    <span className="w-10 text-right font-mono text-[11px] text-volty-muted">
+                      {count}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </section>
 
         {tab === 'queue' && (
